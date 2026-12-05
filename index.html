@@ -645,7 +645,6 @@ function aplicarReset(){const Z=DB.ajustes.reset&&DB.ajustes.reset.v;if(!Z)retur
   if(PRUEBAS){filtrarReset(REAL);if(REAL.niveles&&REAL.niveles.ts<Z.ts)REAL.niveles={v:{},ts:Z.ts};}
   else{filtrarReset(DB);if((DB.ajustes.niveles?.ts||0)<Z.ts)DB.ajustes.niveles={v:{},ts:Z.ts};
     if(ses&&ses.inicio<Z.ts){ses=null;localStorage.removeItem('hablamos_ses');}}}
-aplicarReset();
 let REAL=null;
 function snapshotReal(){REAL={resultados:[...DB.resultados],sesiones:[...DB.sesiones],niveles:DB.ajustes.niveles};}
 if(PRUEBAS)snapshotReal();
@@ -736,6 +735,7 @@ async function pull(){
 /* ---------------- Estado de UI ---------------- */
 let view='inicio', run=null, persona=localStorage.getItem('hablamos_persona')||'';
 let ses=PRUEBAS?null:JSON.parse(localStorage.getItem('hablamos_ses')||'null'); // {id,persona,inicio,acum,pausado,desde}
+aplicarReset(); // aplicar borrados guardados (después de cargar la sesión)
 let progF={ex:'todos',per:'todos',grp:'sesion',n:10,vista:'grafica',gen:true,lin:[]}, tickT=null;
 const $ = s=>document.querySelector(s);
 const esc = s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
