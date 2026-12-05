@@ -4,8 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2f5d50">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="data:image/png;base64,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">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hablamos">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Hablamos · ejercicios de lenguaje</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -1675,6 +1680,15 @@ function cargarDemo(){
 
 /* ---------------- Ajustes ---------------- */
 let PD=null;
+function instalarCard(){
+  if(typeof esApp==='function'&&esApp())return `<div class="card"><h2 style="margin:0 0 4px">App instalada</h2><p class="small muted" style="margin:0">Estás usando Hablamos como app en este dispositivo.</p></div>`;
+  const ua=navigator.userAgent, ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+  return `<div class="card"><h2 style="margin:0 0 6px">Instalar en este dispositivo</h2>
+   <p class="small muted" style="margin-top:0">Pon el icono de Hablamos en la pantalla de inicio (o en el escritorio del PC) y se abrirá como una app, a pantalla completa.</p>
+   ${typeof instalarEvt!=='undefined'&&instalarEvt?`<button class="btn" data-act="instalar">Instalar Hablamos</button>`:
+    ios?`<ol class="small" style="margin:0;padding-left:20px"><li>Abre esta página en <b>Safari</b>.</li><li>Pulsa el botón <b>Compartir</b> (el cuadrado con la flecha hacia arriba).</li><li>Elige <b>«Añadir a pantalla de inicio»</b> y pulsa <b>Añadir</b>.</li></ol>`
+    :`<ol class="small" style="margin:0;padding-left:20px"><li><b>Android (Chrome):</b> menú <b>⋮</b> → <b>«Instalar aplicación»</b> o «Añadir a pantalla de inicio».</li><li><b>PC (Chrome o Edge):</b> icono de instalar al final de la barra de direcciones, o menú <b>⋮</b> → «Guardar y compartir» → <b>«Instalar página como aplicación»</b>.</li></ol>`}</div>`;
+}
 function registrosCard(){
   if(PRUEBAS)return '';
   const R=[...DB.resultados].sort((a,b)=>b.ts-a.ts), dias=[...new Set(R.map(r=>r.fecha))];
@@ -1730,6 +1744,7 @@ function vAjustes(){
   return `<h1>Ajustes</h1>
   <div class="card" style="background:#fff8e6;border:1.5px solid #e8c56b"><div class="row" style="justify-content:space-between;align-items:center"><div><h2 style="margin:0">Modo pruebas</h2><p class="small muted" style="margin:4px 0 0">${PRUEBAS?'<b>Activado:</b> nada de lo que hagas se guarda.':'Prueba la app con datos inventados (por ejemplo, una semana de ejemplo para ver las gráficas) sin que se guarde nada.'}</p></div>
    ${PRUEBAS?`<div class="row"><button class="btn sec" data-act="demo">Semana de ejemplo</button><button class="btn" data-act="salirPruebas">Salir</button></div>`:`<button class="btn" data-act="entrarPruebas">Activar modo pruebas</button>`}</div></div>
+  ${instalarCard()}
   ${registrosCard()}
   <div class="card"><h2>Perfil</h2>
    <label>Nombre con el que la app la saluda<input id="fNombre" value="${esc(p.nombre)}"></label>
@@ -1894,6 +1909,7 @@ const ACT={
  galUsar:d=>{const o=__galOpts[+d.i];const F={...(A('fotos')||{})};if(o.orig)delete F[fotoId];else F[fotoId]=o.u;setA('fotos',F);render();abrirFoto(fotoId);},
  galAjustar:d=>{const o=__galOpts[+d.i];editorFoto(fotoId,o.u,o.orig?null:o.u);},
  galQuitar:d=>{const o=__galOpts[+d.i];preguntar('¿Quitar esta foto?','Se quita de la lista de '+nombreFoto(fotoId)+'.',[['Sí, quitar',()=>{const G={...(A('galeria')||{})};G[fotoId]=galeria(fotoId).filter(u=>u!==o.u);setA('galeria',G);const F={...(A('fotos')||{})};if(F[fotoId]===o.u){delete F[fotoId];if(!FOTOS_DATA[fotoId]&&G[fotoId].length)F[fotoId]=G[fotoId][G[fotoId].length-1];}setA('fotos',F);render();abrirFoto(fotoId);}],['Cancelar',()=>abrirFoto(fotoId),'ghost']]);},
+ instalar:async()=>{if(!instalarEvt)return;instalarEvt.prompt();await instalarEvt.userChoice;instalarEvt=null;render();},
  ffReset:()=>{FF={q:'',tipo:'todos',ex:'todos',cat:'todas',estado:'todos'};render();},
  fotoQuitar:()=>{const F={...(A('fotos')||{})};delete F[fotoId];setA('fotos',F);$('#layer').innerHTML='';toast('Foto quitada');render();},
  cropFit:d=>cropFit(d.v),
@@ -1923,6 +1939,12 @@ setInterval(()=>{if(sb&&document.visibilityState==='visible'){latido();pull();}}
 window.addEventListener('online',()=>flush());
 
 initSb(); render(); pull().then(()=>latido());
+/* App instalable (icono en el móvil, la tablet o el PC) */
+let instalarEvt=null;
+const esApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instalarEvt=e;if(view==='ajustes')render();});
+window.addEventListener('appinstalled',()=>{instalarEvt=null;toast('App instalada');if(view==='ajustes')render();});
 if(!persona)setTimeout(()=>pedirPersona(()=>render()),400);
 </script>
 </body>
