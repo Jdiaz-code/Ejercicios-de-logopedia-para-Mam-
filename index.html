@@ -192,6 +192,7 @@ th{color:var(--muted);font-weight:700}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:12px;z-index:60;font-weight:600;box-shadow:var(--shadow)}
 .burst{position:fixed;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:center;font-size:7rem;z-index:70;animation:pop .9s ease forwards}
 @keyframes pop{0%{transform:scale(.3);opacity:0}40%{transform:scale(1.1);opacity:1}100%{transform:scale(1.4);opacity:0}}
+.pruebas-bar{flex-basis:100%;background:#fff3d6;border:1.5px solid #e8c56b;border-radius:12px;padding:6px 12px;font-size:.9rem;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 nav.bottom{display:none}
 #seccion-medicinas .mdx-tit .mdx-ahora{color:#a35f00;background:#fff3d6}
 .mdx-modal .cuando{font-size:1rem;font-weight:400;color:#1f2933;margin-bottom:0}
@@ -607,7 +608,8 @@ function loadDB(){
 }
 // Limpieza única: todo lo registrado en versiones anteriores eran pruebas
 if(!localStorage.getItem('hablamos_reset2')){DB.resultados=[];DB.sesiones=[];DB.ajustes.niveles={v:{},ts:0};DB.pend=DB.pend.filter(p=>p.table==='ajustes'&&p.row.clave!=='niveles');localStorage.removeItem('hablamos_ses');try{localStorage.setItem(LS,JSON.stringify(DB));}catch(e){}localStorage.setItem('hablamos_reset2','1');}
-let PRUEBAS = localStorage.getItem('hablamos_pruebas')!=='0';   // modo pruebas activado por defecto
+// Modo real siempre al abrir. El modo pruebas vive solo en memoria: al recargar o cerrar, desaparece.
+let PRUEBAS = false; localStorage.removeItem('hablamos_pruebas');
 let REAL=null;
 function snapshotReal(){REAL={resultados:[...DB.resultados],sesiones:[...DB.sesiones],niveles:DB.ajustes.niveles};}
 if(PRUEBAS)snapshotReal();
@@ -616,14 +618,23 @@ function saveDB(){
   if(PRUEBAS)out={...DB,resultados:REAL.resultados,sesiones:REAL.sesiones,ajustes:{...DB.ajustes,niveles:REAL.niveles},pend:DB.pend.filter(p=>p.table==='ajustes'&&p.row.clave!=='niveles')};
   try{localStorage.setItem(LS,JSON.stringify(out));}catch(e){toast('No se pudo guardar en este dispositivo');}
 }
+function limpiarPruebas(){DB.resultados=[];DB.sesiones=[];DB.ajustes.niveles={v:{},ts:0};ses=null;if(run)clearInterval(tickT);run=null;}
 function ceroTotal(){REAL={resultados:[],sesiones:[],niveles:{v:{},ts:0}};DB.resultados=[];DB.sesiones=[];DB.ajustes.niveles={v:{},ts:0};DB.pend=DB.pend.filter(p=>p.table==='ajustes'&&p.row.clave!=='niveles');ses=null;localStorage.removeItem('hablamos_ses');if(run)clearInterval(tickT);run=null;}
 function salirPruebas(){
-  ceroTotal();
-  ses=null;localStorage.removeItem('hablamos_ses');run=null;
-  PRUEBAS=false;localStorage.setItem('hablamos_pruebas','0');saveDB();toast('Modo real: desde ahora todo se guarda');view='inicio';render();
+  if(!PRUEBAS)return;
+  if(run)clearInterval(tickT); run=null; ses=null;
+  DB.resultados=REAL.resultados; DB.sesiones=REAL.sesiones; DB.ajustes.niveles=REAL.niveles;
+  PRUEBAS=false; ses=JSON.parse(localStorage.getItem('hablamos_ses')||'null'); saveDB();
+  toast('Has vuelto a los datos reales'); view='inicio'; render(); if(sb)pull();
 }
-function entrarPruebas(){PRUEBAS=true;localStorage.setItem('hablamos_pruebas','1');snapshotReal();toast('Modo pruebas: no se guarda nada');render();}
-function borrarPruebas(){ceroTotal();saveDB();toast('Todo a cero');view='inicio';render();}
+function entrarPruebas(){
+  if(PRUEBAS)return;
+  cerrarSesVieja(true); if(run)clearInterval(tickT); run=null;
+  snapshotReal(); PRUEBAS=true;
+  DB.resultados=[]; DB.sesiones=[]; DB.ajustes.niveles={v:{},ts:0}; ses=null;
+  toast('Modo pruebas: nada de lo que hagas se guarda'); render();
+}
+function borrarPruebas(){if(!PRUEBAS)return;limpiarPruebas();toast('Datos de prueba borrados');render();}
 const A = k => DB.ajustes[k]?.v;
 function setA(k,v){DB.ajustes[k]={v,ts:Date.now()}; queue('ajustes',{clave:k,valor:v,ts:DB.ajustes[k].ts}); saveDB();}
 const perfil = () => ({...DEF_PERFIL,...A('perfil')});
@@ -662,8 +673,8 @@ async function pull(){
       sb.from('ajustes').select('*')]);
     if(r.error||s.error||a.error)throw (r.error||s.error||a.error);
     const merge=(local,remote)=>{const m=new Map(local.map(x=>[x.id,x]));remote.forEach(x=>m.set(x.id,{...x,extra:x.extra==null?null:Number(x.extra)}));return [...m.values()].sort((x,y)=>x.ts-y.ts);};
-    DB.resultados=merge(DB.resultados,r.data); DB.sesiones=merge(DB.sesiones,s.data);
     if(PRUEBAS&&REAL){REAL.resultados=merge(REAL.resultados,r.data);REAL.sesiones=merge(REAL.sesiones,s.data);}
+    else {DB.resultados=merge(DB.resultados,r.data); DB.sesiones=merge(DB.sesiones,s.data);}
     a.data.forEach(x=>{const l=DB.ajustes[x.clave]; if(!l||Number(x.ts)>l.ts)DB.ajustes[x.clave]={v:x.valor,ts:Number(x.ts)};});
     saveDB(); syncState='ok'; await flush();
   }catch(e){syncState='err';console.warn(e);}
@@ -1023,17 +1034,18 @@ function logrosHTML(st){
 const pctR=r=>r.total>0?Math.round(100*((r.ok||0)+0.5*(r.pista||0))/r.total):null;
 
 /* ---------------- Navegación ---------------- */
+const NAV_LAT=[['pruebas','🧪','Modo pruebas']];
 const NAV=[['inicio','🏠','Inicio'],['semana','🗓️','Semana'],['ejercicios','📋','Catálogo'],['progreso','📈','Progreso'],['medicinas','💊','Medicinas'],['saber','📚','Saber más'],['ajustes','⚙️','Ajustes']];
 function paintNav(){
   const on=v=>view===v||(view==='detalle'&&v==='ejercicios')||(view==='run'&&v==='ejercicios');
-  $('#sideNav').innerHTML=`<div class="brand">🗨️ Hablamos</div>`+NAV.map(([v,i,t])=>`<button class="${on(v)?'on':''}" data-act="go" data-v="${v}">${i}&nbsp; ${v==='ejercicios'?'Catálogo de ejercicios':v==='semana'?'Plan semanal':v==='saber'?'Saber más sobre la afasia':t}</button>`).join('');
+  $('#sideNav').innerHTML=`<div class="brand">🗨️ Hablamos</div>`+NAV.map(([v,i,t])=>`<button class="${on(v)?'on':''}" data-act="go" data-v="${v}">${i}&nbsp; ${v==='ejercicios'?'Catálogo de ejercicios':v==='semana'?'Plan semanal':v==='saber'?'Saber más sobre la afasia':t}</button>`).join('')+'<div style="border-top:1px solid #ffffff33;margin:10px 6px"></div>'+NAV_LAT.map(([v,i,t])=>`<button class="${on(v)?'on':''}" data-act="go" data-v="${v}">${i}&nbsp; ${t}</button>`).join('');
   $('#bottomNav').innerHTML=NAV.map(([v,i,t])=>`<button class="${on(v)?'on':''}" data-act="go" data-v="${v}"><span>${i}</span>${t}</button>`).join('');
 }
 function paintTop(){
   const h=$('#topbar'); if(!h)return;
   const sy= sb?(syncState==='ok'?'<span class="chip sync-ok">☁️ Sincronizado</span>':syncState==='err'?'<span class="chip" style="color:var(--ko)">⚠️ Sin conexión'+(DB.pend.length?' ('+DB.pend.length+' pendientes)':'')+'</span>':'<span class="chip">☁️ Conectando…</span>'):'<span class="chip sync-off">📱 Solo este dispositivo</span>';
   h.innerHTML=`<button class="chip" data-act="cambiarPersona">👤 ${persona?esc(persona):'¿Quién acompaña?'}</button>
-   <span class="grow"></span>${sy}`+(PRUEBAS?`<div style="flex-basis:100%;background:#fff3d6;border:1.5px solid #e8c56b;border-radius:12px;padding:8px 14px;font-weight:700;font-size:.92rem;display:flex;gap:10px;align-items:center;flex-wrap:wrap">🧪 MODO PRUEBAS · no se guarda ningún registro<span style="flex:1"></span><button class="btn small sec" data-act="demo">📊 Cargar semana de ejemplo</button><button class="btn small sec" data-act="borrarPruebas">Poner todo a cero</button><button class="btn small" data-act="salirPruebas">Empezar de verdad</button></div>`:'');
+   <span class="grow"></span>${sy}`+(PRUEBAS?`<div class="pruebas-bar">🧪 <b>Modo pruebas</b> · nada se guarda<span style="flex:1"></span><button class="btn small sec" data-act="go" data-v="pruebas">Opciones</button><button class="btn small" data-act="salirPruebas">Salir</button></div>`:'');
 }
 function render(){
   cerrarSesVieja();
@@ -1050,6 +1062,7 @@ function render(){
   else if(view==='fin')m.innerHTML=top+vFin();
   else if(view==='progreso')m.innerHTML=top+vProgreso();
   else if(view==='ajustes')m.innerHTML=top+vAjustes();
+  else if(view==='pruebas')m.innerHTML=top+vPruebas();
   else if(view==='medicinas')m.innerHTML=top+'<div id="seccion-medicinas"></div>';
   paintTop();
   if(view==='medicinas'){const c=$('#seccion-medicinas');cargarMedicinas(c);}
@@ -1107,7 +1120,7 @@ function vInicio(){
   for(let i=0;i<35;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=hoyStr(d);const mn=st.min[k]||0;const act=st.dias.has(k);
     const c=mn>=45?'l3':mn>=20?'l2':(act||mn>0)?'l1':'';cal+=`<div class="${c} ${k===hoyStr()?'today':''}" title="${k}: ${Math.round(mn)} min">${d.getDate()}</div>`;}
   const mes=hoyStr().slice(0,7); const diasMes=[...st.dias].filter(x=>x.startsWith(mes)).length;
-  return `<h1>Hola, ${esc(p.nombre)} 👋</h1><p class="muted">${new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'})}</p>
+  return `${persona?`<h1>Hola, ${esc(persona)} 👋</h1><p class="muted">Hoy practicas con ${esc(p.nombre)} · ${new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'})} · <a href="#" data-act="cambiarPersona">¿No eres ${esc(persona)}?</a></p>`:`<h1>Hola 👋</h1><p class="muted">${new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'})}</p><button class="btn" data-act="cambiarPersona" style="margin-bottom:14px">👤 ¿Quién acompaña hoy a ${esc(p.nombre)}?</button>`}
   <div>${planHTML(plan,true,'Plan de hoy',new Date())}
     <details class="card plan-man"><summary><h2 style="display:inline">Plan de mañana</h2></summary>
      <div style="margin-top:12px">${planHTML(planM,false,'',man)}</div></details></div>
@@ -1202,6 +1215,18 @@ function abandonar(m){
   window.__desc={m,ex,h:new Date().getHours()};view='descanso';render();
 }
 function abandonosEn(dias){const lim=Date.now()-dias*864e5;return DB.resultados.filter(r=>r.ts>=lim&&r.det&&r.det.abandono).length;}
+function vPruebas(){
+  return `<h1>🧪 Modo pruebas</h1>
+  <div class="card"><p style="margin-top:0">Sirve para <b>probar la app y ver cómo funciona</b> con datos inventados. Mientras está activo:</p>
+   <ul class="tips"><li>Ningún ejercicio, sesión, nivel ni logro se guarda ni se comparte con la familia.</li>
+   <li>Los datos reales de vuestra madre no se tocan: siguen guardados aparte.</li>
+   <li>Al salir, o al recargar o cerrar la app, todo lo de prueba desaparece y vuelve a mostrarse lo real.</li></ul>
+   ${PRUEBAS?`<p><b style="color:#a35f00">Ahora estás en modo pruebas.</b></p>
+    <div class="row"><button class="btn sec" data-act="demo">📊 Cargar semana de ejemplo</button><button class="btn sec" data-act="borrarPruebas">🧹 Borrar datos de prueba</button><button class="btn" data-act="salirPruebas">✅ Salir y volver a los datos reales</button></div>`
+   :`<p><b style="color:var(--ok)">Ahora estás usando la app de verdad:</b> todo lo que hagáis se guarda.</p>
+    <button class="btn big" data-act="entrarPruebas">🧪 Entrar en modo pruebas</button>`}</div>
+  <div class="card"><h2>Ideas para probar</h2><ul class="tips"><li>Carga la <b>semana de ejemplo</b> y mira Progreso: gráfica, líneas por ejercicio, abandonos y tabla para comparar.</li><li>Haz un ejercicio entero para ver cómo se apuntan aciertos, pistas y fallos.</li><li>Pulsa «😮‍💨 Ya no puede más» dentro de un ejercicio para ver la pantalla de descanso.</li></ul></div>`;
+}
 function vDescanso(){
   const d=window.__desc||{m:'cansada',h:new Date().getHours()}, n7=abandonosEn(7);
   const pl=planDe(new Date()), pend=[...pl.man,...pl.tar].filter(x=>!hechoHoy(x));
@@ -1529,8 +1554,8 @@ function vProgreso(){
 
 /* ---------------- Datos de ejemplo (solo en modo pruebas) ---------------- */
 function cargarDemo(){
-  if(!PRUEBAS){PRUEBAS=true;localStorage.setItem('hablamos_pruebas','1');snapshotReal();}
-  ceroTotal();
+  if(!PRUEBAS)entrarPruebas();
+  limpiarPruebas();
   const acomp=perfil().familiares.length?perfil().familiares:['Javi','Paco','Carmen'];
   const TOT={series:6,senalar:10,ordenes:12,nombrar:12,rasgos:4,frases:6,completar:10,leer:10,escribir:5};
   const BASE={series:.75,senalar:.7,ordenes:.65,nombrar:.45,rasgos:.55,frases:.5,completar:.6,leer:.45,escribir:.55};
@@ -1588,10 +1613,7 @@ function vAjustes(){
    <label style="display:block;margin-top:10px">Clave pública (anon key)<input id="fKey" value="${esc(c.key)}"></label>
    <div class="row" style="margin-top:12px"><button class="btn" data-act="guardarCfg">Guardar y conectar</button><button class="btn sec" data-act="sync">🔄 Sincronizar ahora</button></div>
    <p class="small">Estado: <b>${!sb?'sin conectar':syncState==='ok'?'conectado ✅':syncState==='err'?'error de conexión ⚠️':'conectando…'}</b>${DB.pend.length?' · '+DB.pend.length+' cambios pendientes de subir':''}</p></div>
-  <div class="card"><h2>Modo pruebas</h2><p>${PRUEBAS?'Activado: puedes probarlo todo; ningún ejercicio, sesión ni nivel se guarda (al recargar la página desaparecen).':'Desactivado: todo se guarda y se comparte con la familia.'}</p>
-   ${PRUEBAS?'<button class="btn" data-act="salirPruebas">Desactivar y empezar de verdad</button>':'<button class="btn sec" data-act="entrarPruebas">Activar modo pruebas</button>'}</div>
-  <div class="card"><h2>Datos de ejemplo</h2><p class="small muted">Rellena la app con una semana de práctica inventada para ver cómo funcionan las gráficas, la tabla comparativa y los logros. Activa el modo pruebas: no se guarda nada y se borra con «Poner todo a cero».</p><button class="btn sec" data-act="demo">📊 Cargar semana de ejemplo</button></div>
-  <div class="card"><h2>Poner a cero</h2><p class="small muted">Borra ejercicios, sesiones, niveles, puntos y medallas de este dispositivo. El perfil y las fotos se mantienen.</p><button class="btn danger" data-act="borrarPruebas">🗑 Poner todo a cero</button></div>
+  <div class="card"><h2>🧪 Modo pruebas</h2><p class="small muted">Para probar la app con datos inventados sin que se guarde nada.</p><button class="btn sec" data-act="go" data-v="pruebas">Abrir modo pruebas</button></div>
   <div class="card"><h2>Copia de seguridad</h2><div class="row"><button class="btn sec" data-act="exportar">⬇️ Descargar datos</button><button class="btn sec" data-act="importar">⬆️ Cargar copia</button><input type="file" id="fileImp" accept="application/json" style="display:none"></div></div>
   <details class="card"><summary><b>Créditos de las fotos</b> <span class="small muted">(Wikimedia Commons)</span></summary><ul class="small">${Object.entries(FOTOS_WEB).map(([id,[f,l,a]])=>`<li>${id}: <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(f)}" target="_blank" rel="noopener">${esc(f.replace(/_/g,' ').slice(0,60))}</a> · ${esc(a)} · ${esc(l)}</li>`).join('')}</ul></details>
   <p class="small muted">El “nivel de recuperación” mide práctica y aciertos dentro de la app. La evolución clínica la valora su logopeda.</p>`;
@@ -1622,10 +1644,10 @@ const ACT={
      ['↩️ Seguir con el ejercicio',null,'ghost']]);return;}
    clearInterval(tickT);view=d.v;render();},
  opModal:d=>{const o=(window.__ops||[])[Number(d.i)];$('#layer').innerHTML='';window.__ops=null;if(o&&o[1])o[1]();},
- salirPruebas:()=>preguntar('¿Empezar de verdad?','Se borran las pruebas y desde ahora todo se guarda y se comparte.',[['✅ Sí, empezar de verdad',()=>salirPruebas()],['Seguir probando',null,'ghost']]),
+ salirPruebas:()=>salirPruebas(),
  entrarPruebas:()=>entrarPruebas(),
- demo:()=>preguntar('¿Cargar una semana de ejemplo?','Se inventan 7 días de práctica para ver cómo funcionan las gráficas y los logros. Es solo de prueba: no se guarda, y se borra con «Poner todo a cero» o al recargar la página.',[['📊 Sí, cargar ejemplo',()=>cargarDemo()],['Cancelar',null,'ghost']]),
- borrarPruebas:()=>preguntar('¿Poner todo a cero?','Se borran todos los ejercicios, sesiones, niveles, puntos y medallas. El perfil y las fotos se mantienen.',[['🗑 Sí, poner a cero',()=>borrarPruebas(),'danger'],['Cancelar',null,'ghost']]),
+ demo:()=>preguntar('¿Cargar una semana de ejemplo?','Se inventan 7 días de práctica para ver las gráficas y los logros. Es solo de prueba: no se guarda y no toca los datos reales.',[['📊 Sí, cargar ejemplo',()=>cargarDemo()],['Cancelar',null,'ghost']]),
+ borrarPruebas:()=>borrarPruebas(),
  detalle:d=>{run={ex:d.id};view='detalle';render();},
  start:d=>startEx(d.id),
  empezar:()=>{empezarSesion();if(view==='inicio')render();},
