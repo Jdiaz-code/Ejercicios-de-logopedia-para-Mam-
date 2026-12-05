@@ -219,9 +219,6 @@ nav.bottom{display:none}
 <nav class="bottom" id="bottomNav"></nav>
 <div id="layer"></div>
 
-<!-- Sección Medicinas (solo consulta): carpeta medicinas/ junto a este index.html -->
-<script src="medicinas/datos.js"></script>
-<script src="medicinas/medicinas.js"></script>
 <script>
 /* =========================================================
    CONFIGURACIÓN — rellena estos dos datos con los de tu
@@ -718,8 +715,11 @@ function guardarSes(){if(PRUEBAS)return;localStorage.setItem('hablamos_ses',JSON
 function empezarSesion(){
   if(!persona){pedirPersona(()=>empezarSesion());return;}
   if(ses)return;
-  ses={id:uid(),persona,inicio:Date.now(),acum:0,pausado:false,desde:Date.now()}; guardarSes(); paintTop(); toast('Sesión empezada con '+persona);
+  ses={id:uid(),persona,inicio:Date.now(),acum:0,pausado:false,desde:Date.now()}; guardarSes(); paintTop(); 
 }
+// Sesión automática: empieza con el primer ejercicio y se cierra sola tras 45 min sin actividad, al cambiar de día o de acompañante
+function cerrarSesVieja(forzar){if(!ses)return;const u=ses.ultimo||ses.inicio;
+  if(forzar||Date.now()-u>45*60000||hoyStr(new Date(u))!==hoyStr()||(persona&&ses.persona!==persona)){ses.acum=Math.max(0,(u-ses.inicio)/1000);ses.pausado=true;terminarSesion(true);}}
 function pausaSesion(){if(!ses)return; if(ses.pausado){ses.pausado=false;ses.desde=Date.now();}else{ses.acum=sesSeg();ses.pausado=true;} guardarSes(); paintTop();}
 function terminarSesion(sil){
   if(!ses)return;
@@ -826,12 +826,10 @@ function paintTop(){
   const h=$('#topbar'); if(!h)return;
   const sy= sb?(syncState==='ok'?'<span class="chip sync-ok">☁️ Sincronizado</span>':syncState==='err'?'<span class="chip" style="color:var(--ko)">⚠️ Sin conexión'+(DB.pend.length?' ('+DB.pend.length+' pendientes)':'')+'</span>':'<span class="chip">☁️ Conectando…</span>'):'<span class="chip sync-off">📱 Solo este dispositivo</span>';
   h.innerHTML=`<button class="chip" data-act="cambiarPersona">👤 ${persona?esc(persona):'¿Quién acompaña?'}</button>
-   ${ses?`<button class="chip timer ${ses.pausado?'paused':''}" id="tmr" data-act="pausa" title="Pausar / seguir">⏱ ${fmt(sesSeg())}</button>
-   <button class="chip" data-act="pausa">${ses.pausado?'▶️ Seguir':'⏸ Pausa'}</button><button class="chip" data-act="terminar">⏹ Terminar sesión</button>`
-   :`<button class="chip" data-act="empezar">▶️ Empezar sesión</button>`}
    <span class="grow"></span>${sy}`+(PRUEBAS?`<div style="flex-basis:100%;background:#fff3d6;border:1.5px solid #e8c56b;border-radius:12px;padding:8px 14px;font-weight:700;font-size:.92rem;display:flex;gap:10px;align-items:center;flex-wrap:wrap">🧪 MODO PRUEBAS · no se guarda ningún registro<span style="flex:1"></span><button class="btn small sec" data-act="demo">📊 Cargar semana de ejemplo</button><button class="btn small sec" data-act="borrarPruebas">Poner todo a cero</button><button class="btn small" data-act="salirPruebas">Empezar de verdad</button></div>`:'');
 }
 function render(){
+  cerrarSesVieja();
   paintNav();
   const m=$('#main');
   const top=`<header class="top" id="topbar"></header>`;
@@ -847,11 +845,24 @@ function render(){
   else if(view==='ajustes')m.innerHTML=top+vAjustes();
   else if(view==='medicinas')m.innerHTML=top+'<div id="seccion-medicinas"></div>';
   paintTop();
-  if(view==='medicinas'){const c=$('#seccion-medicinas');if(window.Medicinas)Medicinas.montar(c,{ruta:'medicinas/'});else c.innerHTML='<div class="card"><h2>💊 Medicinas</h2><p class="muted">No se encuentra la carpeta <b>medicinas/</b>. Súbela a GitHub junto a este index.html (con datos.js, medicinas.js y la carpeta img/).</p></div>';} window.scrollTo(0,0);
+  if(view==='medicinas'){const c=$('#seccion-medicinas');cargarMedicinas(c);}
+}
+// Busca la carpeta medicinas/ en la raíz o dentro de "Seccion Medicinas_1/"
+const MED_RUTAS=['medicinas/','Seccion%20Medicinas_1/medicinas/','Seccion%20Medicinas_1/','Seccion%20Medicinas/medicinas/'];
+function cargarScript(src){return new Promise((ok,ko)=>{const t=document.createElement('script');t.src=src;t.onload=ok;t.onerror=()=>{t.remove();ko();};document.head.appendChild(t);});}
+async function cargarMedicinas(c){
+  if(!window.Medicinas||!window.MEDICINAS_DATOS){
+    c.innerHTML='<p class="muted">Cargando…</p>';
+    for(const r of MED_RUTAS){try{await cargarScript(r+'datos.js');await cargarScript(r+'medicinas.js');window.__medRuta=r;break;}catch(e){}}
+  }
+  if(view!=='medicinas')return;
+  c=$('#seccion-medicinas')||c;
+  if(window.Medicinas&&window.MEDICINAS_DATOS)Medicinas.montar(c,{ruta:window.__medRuta||'medicinas/'});
+  else c.innerHTML='<div class="card"><h2>💊 Medicinas</h2><p class="muted">No se encuentra la carpeta <b>medicinas/</b>. Súbela a GitHub junto a este index.html (con datos.js, medicinas.js y la carpeta img/).</p></div>'; window.scrollTo(0,0);
 }
 
 /* ---------------- Vistas ---------------- */
-function hechoHoy(id){const h=hoyStr();return DB.resultados.filter(r=>r.fecha===h&&r.ejercicio===id).length;}
+function hechoHoy(id){const h=hoyStr();return DB.resultados.filter(r=>r.fecha===h&&r.ejercicio===id&&!(r.det&&r.det.abandono)).length;}
 function resumenPlan(pl){const n=pl.man.length+pl.tar.length;if(!n)return 'descanso';
   const m=pl.man.reduce((a,x)=>a+MIN[x],0)+pl.tar.reduce((a,x)=>a+MIN[x],0);const ses=(pl.man.length?1:0)+(pl.tar.length?1:0);
   return `${ses} sesi${ses>1?'ones':'ón'} · ${n} ejercicio${n>1?'s':''} · unos ${m} min`;}
@@ -862,7 +873,7 @@ function actHTML(id,hoy,i){const e=EXM[id],r=RESUMEN[id],n=hoy?hechoHoy(id):0;
    <div class="row" style="margin-top:10px">${hoy?`<button class="btn small" data-act="start" data-id="${id}">▶️ ${n?'Repetir':'Empezar'}</button>`:''}<button class="btn small ghost" data-act="detalle" data-id="${id}">📖 Cómo se hace</button></div></div>`;}
 function sesBloque(cls,ico,tit,sub,lst,hoy,k0){
   const h=hoy?lst.filter(x=>hechoHoy(x)).length:0, min=lst.reduce((a,x)=>a+MIN[x],0);
-  return `<section class="sesbox ${cls}"><div class="seshead"><span class="sesico">${ico}</span><div style="flex:1"><div class="sestit">${tit}</div><div class="small">${sub} · ${lst.length} ejercicios · unos ${min} min${hoy?` · hechos ${h} de ${lst.length}`:''}</div></div></div>
+  return `<section class="sesbox ${cls}"><div class="seshead"><span class="sesico">${ico}</span><div style="flex:1"><div class="sestit">${tit}</div></div></div>
    <div class="exlist">${lst.map((id,j)=>actHTML(id,hoy,k0+j+1)).join('')}</div></section>`;
 }
 function planHTML(pl,hoy,titulo,fecha){
@@ -870,7 +881,7 @@ function planHTML(pl,hoy,titulo,fecha){
   if(!pl.man.length&&!pl.tar.length)return `<div class="${titulo?'card':''}">${titulo?`<h2>${titulo}</h2>`:''}<p><b>${dia}:</b> sin ejercicios programados.</p></div>`;
   const tot=pl.man.length+pl.tar.length, hechos=hoy?[...pl.man,...pl.tar].filter(x=>hechoHoy(x)).length:0;
   return `<div class="${titulo?'card':''}">${titulo?`<h2>${titulo}</h2>`:''}
-   <p style="margin-top:0"><b>${dia[0].toUpperCase()+dia.slice(1)}:</b> ${resumenPlan(pl)}.${hoy?` Hechos: <b>${hechos} de ${tot}</b>.`:''}</p>
+   
    ${hoy?`<div class="bar light" style="margin-bottom:14px"><i style="width:${Math.round(100*hechos/tot)}%"></i></div>`:''}
    ${pl.man.length?sesBloque('man','☀️','Sesión 1 · Mañana','Mejor con ella descansada',pl.man,hoy,0):''}
    ${pl.tar.length?sesBloque('tar','🌙','Sesión 2 · Tarde','Más corta y tranquila',pl.tar,hoy,pl.man.length):''}</div>`;
@@ -890,7 +901,7 @@ function vInicio(){
   const mes=hoyStr().slice(0,7); const diasMes=[...st.dias].filter(x=>x.startsWith(mes)).length;
   return `<h1>Hola, ${esc(p.nombre)} 👋</h1><p class="muted">${new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'})}</p>
   <div>${planHTML(plan,true,'Plan de hoy',new Date())}
-    <details class="card plan-man"><summary><h2 style="display:inline">Plan de mañana</h2> <span class="muted small">· ${resumenPlan(planM)} · toca para ver</span></summary>
+    <details class="card plan-man"><summary><h2 style="display:inline">Plan de mañana</h2></summary>
      <div style="margin-top:12px">${planHTML(planM,false,'',man)}</div></details></div>
 </div>
   ${ses?'':`<button class="btn big" data-act="empezar" style="margin-bottom:16px">▶️ Empezar la sesión de hoy</button>`}
@@ -969,7 +980,7 @@ function vSaber(){
 }
 const MOTIVOS=[['cansada','😴','Cansada'],['frustrada','😣','Frustrada o nerviosa'],['malestar','🤕','Dolor o malestar'],['distraida','😶‍🌫️','Distraída, no se concentra'],['otro','💬','Otro motivo']];
 function pedirAbandono(){
-  $('#layer').innerHTML=`<div class="modal"><div class="card"><h2>¿Qué le pasa?</h2><p class="muted small">Se guarda lo hecho hasta ahora, se termina la sesión y queda registrado para ver cada cuánto se satura.</p>
+  $('#layer').innerHTML=`<div class="modal"><div class="card"><h2>¿Qué le pasa?</h2><p class="muted small">Se guarda lo hecho hasta ahora y queda registrado para ver cada cuánto se satura. Después de un descanso se sigue con lo que falta.</p>
    <div class="grid" style="gap:8px">${MOTIVOS.map(([k,i,t])=>`<button class="btn big sec" style="text-align:left" data-act="abandono" data-m="${k}">${i}&nbsp; ${t}</button>`).join('')}
    <button class="btn ghost" data-act="opModal" data-i="0">Cancelar, seguimos</button></div></div></div>`;
   window.__ops=[['',null]];
@@ -985,28 +996,29 @@ function abandonar(m){
 function abandonosEn(dias){const lim=Date.now()-dias*864e5;return DB.resultados.filter(r=>r.ts>=lim&&r.det&&r.det.abandono).length;}
 function vDescanso(){
   const d=window.__desc||{m:'cansada',h:new Date().getHours()}, n7=abandonosEn(7);
-  const cuando=d.h<14?{t:'Esta tarde',s:'Después de comer y de un buen descanso: dejad al menos 2–3 horas antes de la sesión de tarde.'}
-    :d.h<19?{t:'Mañana por la mañana',s:'Hoy ya ha hecho bastante. Mejor dejar el resto del día para descansar y retomar mañana, cuando esté más despejada.'}
-    :{t:'Mañana por la mañana',s:'A estas horas es normal estar agotada. Mañana, con el descanso de la noche, irá mejor.'};
+  const pl=planDe(new Date()), pend=[...pl.man,...pl.tar].filter(x=>!hechoHoy(x));
+  const vuelta=new Date(Date.now()+90*60000).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
+  const cuando={t:'Dentro de 1 o 2 horas',s:`Que descanse un rato y después seguid con los ejercicios que faltan de hoy (sobre las ${vuelta}). No hace falta esperar a mañana: los ejercicios hay que hacerlos, pero con calma y a su ritmo.`};
   const consejo={cansada:'Que descanse, beba agua y, si quiere, duerma un rato. El cansancio tras un ictus es muy frecuente y no significa que no esté mejorando.',
     frustrada:'La próxima vez bajad un nivel y terminad siempre con algo que le salga bien. Evitad corregir cada fallo: lo importante es que se comunique.',
     malestar:'Observad cómo evoluciona. Si el dolor de cabeza es muy fuerte o aparecen síntomas nuevos (habla peor de repente, debilidad, boca torcida), llamad al 112.',
     distraida:'Probad otro momento del día y un sitio más tranquilo, sin tele ni ruido, con una sola persona hablando.',
     otro:'Respetad cómo se siente hoy. Un día flojo es normal y forma parte de la recuperación.'}[d.m];
   return `<div class="card desc"><div style="font-size:3rem">🌿</div><h1>Parar a tiempo también es terapia</h1>
-   <p>Ha quedado registrado. Lo hecho hasta ahora cuenta, y la sesión se ha guardado.</p></div>
+   <p>Ha quedado registrado. Lo hecho hasta ahora cuenta. Ahora un descanso, y luego se sigue.</p></div>
   <div class="grid g2">
    <div class="card"><h2>¿Cuándo seguir?</h2><div class="cuando">${cuando.t}</div><p>${cuando.s}</p>
+    ${pend.length?`<p style="margin-bottom:6px"><b>Faltan hoy:</b></p><ul class="tips" style="margin-top:0">${pend.map(x=>`<li>${esc(EXM[x].n)}</li>`).join('')}</ul><p class="small muted">Si al volver sigue cansada, empezad por el más fácil o bajad un nivel.</p>`:'<p><b>Hoy ya está todo hecho.</b> Ahora solo toca descansar.</p>'}
     ${n7>=2?`<div class="fam" style="border-color:var(--hint);background:var(--hintSoft)"><b>Van ${n7} veces esta semana.</b> Conviene ajustar: bajad un nivel, haced sesiones más cortas (10–15 min) o en otro momento del día, y comentadlo con su logopeda.</div>`:''}</div>
    <div class="card"><h2>Ahora</h2><p>${consejo}</p></div>
   </div>
   <div class="card"><h2>Por qué ocurre y por qué es importante no saturarse</h2><ul class="tips">
    <li><b>Hablar le cuesta mucho esfuerzo.</b> Tras un ictus, buscar palabras y entender frases obliga al cerebro a trabajar por caminos nuevos, y eso agota más rápido que antes.</li>
    <li><b>La fatiga después de un ictus es muy habitual</b>, también meses después, aunque la persona parezca recuperada en otras cosas.</li>
-   <li><b>Saturada, aprende peor.</b> Cuando el cansancio o la frustración aparecen, aumentan los errores y el cerebro fija peor lo practicado. Seguir no suma: resta.</li>
+   <li><b>Saturada, aprende peor.</b> Cuando el cansancio o la frustración aparecen, aumentan los errores y el cerebro fija peor lo practicado. Seguir sin parar no suma: resta. Un descanso y volver después, sí.</li>
    <li><b>Lo que cuenta es la constancia.</b> Varias sesiones cortas y agradables a lo largo de los días valen más que una larga y frustrante.</li>
    <li><b>Que acabe con buen recuerdo</b> mantiene sus ganas de seguir practicando mañana.</li></ul></div>
-  <button class="btn big" data-act="go" data-v="inicio">🏠 Volver al inicio</button>`;
+  <button class="btn big" data-act="go" data-v="inicio">🏠 Ir al plan de hoy</button>`;
 }
 function vEjercicios(){
   const bloques=[...new Set(EX.map(e=>e.bl))];
@@ -1070,6 +1082,7 @@ function buildTrials(id,lv){
 }
 function startEx(id){
   if(!persona){pedirPersona(()=>startEx(id));return;}
+  cerrarSesVieja();
   if(!ses)empezarSesion();
   const lv=nivelDe(id);
   run={ex:id,lv,trials:buildTrials(id,lv),i:0,res:[],t0:Date.now(),tries:0,locked:false};
@@ -1152,6 +1165,7 @@ function next(){
 function finEx(){guardarRun();view='fin';render();}
 function guardarRun(){
   clearInterval(tickT);
+  if(ses){ses.ultimo=Date.now();guardarSes();}
   const ok=run.res.filter(x=>x==='ok').length, pista=run.res.filter(x=>x==='pista').length, fallo=run.res.filter(x=>x==='fallo').length;
   let extra=null,total=run.res.length;
   if(run.ex==='categorias'){extra=run.trials.reduce((a,t)=>a+t.n,0);total=0;}
