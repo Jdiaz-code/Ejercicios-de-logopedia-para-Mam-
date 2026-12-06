@@ -1954,6 +1954,7 @@ function vAjustes(){
    <div class="row" style="margin-top:12px"><button class="btn" data-act="guardarCfg">Guardar y conectar</button><button class="btn sec" data-act="sync">Sincronizar ahora</button></div>
    <p class="small">Estado: <b>${!sb?'sin conectar':syncState==='ok'?'conectado ':syncState==='err'?'error de conexión ':'conectando…'}</b>${DB.pend.length?' · '+DB.pend.length+' cambios pendientes de subir':''}</p></div>
   <div class="card"><h2>Copia de seguridad</h2><div class="row"><button class="btn sec" data-act="exportar">↓ Descargar datos</button><button class="btn sec" data-act="importar">↑ Cargar copia</button><input type="file" id="fileImp" accept="application/json" style="display:none"></div></div>
+  <div class="card"><div class="row" style="justify-content:space-between;align-items:center"><div><b>Versión de la app</b><div class="small muted">${typeof APP_VERSION!=='undefined'?APP_VERSION:''}</div></div><button class="btn small sec" data-act="buscarVersion">Buscar actualización</button></div></div>
   <details class="card"><summary><b>Créditos de las fotos</b> <span class="small muted">(Wikimedia Commons)</span></summary><ul class="small">${Object.entries(FOTOS_WEB).map(([id,[f,l,a]])=>`<li>${id}: <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(f)}" target="_blank" rel="noopener">${esc(f.replace(/_/g,' ').slice(0,60))}</a> · ${esc(a)} · ${esc(l)}</li>`).join('')}</ul></details>
   <p class="small muted">El “nivel de recuperación” mide práctica y aciertos dentro de la app. La evolución clínica la valora su logopeda.</p>`;
 }
@@ -2110,6 +2111,7 @@ const ACT={
  permNotif:async()=>{try{await Notification.requestPermission();}catch(e){}render();},
  enviarMsg:()=>enviarMsg(),
  msgMenu:d=>preguntar('¿Eliminar este mensaje?','Se eliminará para todos.',[['Eliminar para todos',()=>{const x=A(d.id);if(x)setA(d.id,{...x,del:true,txt:''});render();}],['Cancelar',null,'ghost']]),
+ buscarVersion:()=>comprobarVersion(true),
  ffReset:()=>{FF={q:'',tipo:'todos',ex:'todos',cat:'todas',estado:'todos'};render();},
  fotoQuitar:()=>{const F={...(A('fotos')||{})};delete F[fotoId];setA('fotos',F);$('#layer').innerHTML='';toast('Foto quitada');render();},
  cropFit:d=>cropFit(d.v),
@@ -2156,7 +2158,24 @@ function tiempoReal(){
 /* App instalable (icono en el móvil, la tablet o el PC) */
 let instalarEvt=null;
 const esApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+const APP_VERSION='2026-12-06 · 1';
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
+    const buscar=()=>reg.update().catch(()=>{});
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')buscar();});
+    setInterval(buscar,30*60000);
+  }).catch(()=>{});
+  let recargado=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(recargado||view==='run')return;recargado=true;location.reload();});
+}
+// Avisa si hay una versión más nueva en GitHub
+async function comprobarVersion(manual){
+  if(location.protocol!=='https:')return;
+  try{const h=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/const APP_VERSION='([^']+)'/);
+    if(m&&m[1]!==APP_VERSION){if(view==='run'){return;}toast('Actualizando la app…');setTimeout(()=>location.reload(),800);}else if(manual)toast('Ya tienes la última versión');}catch(e){if(manual)toast('Sin conexión');}
+}
+setTimeout(()=>comprobarVersion(),4000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')comprobarVersion();});
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instalarEvt=e;if(view==='ajustes')render();});
 window.addEventListener('appinstalled',()=>{instalarEvt=null;toast('App instalada');if(view==='ajustes')render();});
 // (la pregunta inicial la hace comprobarPersona)
