@@ -138,6 +138,11 @@ table.cmp .tot td{background:#f4f8f6}
 .prio{font-size:.75rem;font-weight:800;padding:3px 8px;border-radius:99px;white-space:nowrap}
 .pMuyalta{background:#fbe4e1;color:#a5281b}.pAlta{background:#fdebd3;color:#9a5a00}.pMedia{background:#e3efe9;color:#2f5d50}.pBaja,.pCalentamiento{background:#eee;color:#666}
 @media(max-width:600px){.razon td{display:block;border:0;padding:2px 0}.razon tr{display:block;border-bottom:1px solid var(--line);padding:8px 0}}
+.famrow.fr5{grid-template-columns:56px minmax(0,1.2fr) minmax(0,1fr) auto auto;align-items:center}
+.famfoto{width:56px;height:56px;border-radius:14px;overflow:hidden;padding:0;border:1px solid #e0d9cc;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.08);cursor:pointer}.famfoto img{width:100%;height:100%;object-fit:cover}
+.famfoto.vacia{border:2px dashed #9cc9b4;background:#f3faf6;color:#2e8b57;font-weight:800;font-size:.7rem;line-height:1.1}
+.famsub{margin:0;white-space:nowrap}
+@media(max-width:640px){.famrow.fr5{grid-template-columns:56px 1fr auto;}.famrow.fr5 select{grid-column:2/4}.famrow.fr5 .famsub{grid-column:2/3}}
 .famrow{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;gap:8px;margin-bottom:8px}.famrow:has(> :nth-child(2):last-child){grid-template-columns:minmax(0,1fr) auto}
 .saber{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
 .sb h2{color:var(--pri)}.sb p.big{font-size:2rem;font-weight:800;color:var(--ok);margin:0}
@@ -271,6 +276,7 @@ nav.bottom .navbadge{position:absolute;margin:0 0 0 22px;font-size:.6rem;padding
 .sesfin{background:linear-gradient(135deg,#2e8b57,#1f6b4a);color:#fff;border-radius:20px;padding:26px 20px;text-align:center;margin-bottom:16px;box-shadow:0 8px 24px #1f6b4a40}.sesfin .sfbig{font-size:2rem;font-weight:900;line-height:1.15;margin-bottom:8px}.sesfin p{margin:4px 0;font-size:1.05rem}
 .calses{width:100%;border-collapse:separate;border-spacing:4px}.calses th{font-size:.85rem;text-align:left;padding:4px 6px}.calses td{padding:8px 10px;border-radius:10px;vertical-align:middle}.calses .cdia{font-weight:800;text-transform:capitalize;white-space:nowrap}.calses tr.hoy .cdia{color:var(--pri)}
 .cs b{display:block;font-size:.95rem}.s-hecha{background:#dff3e6;color:#1f6b4a}.s-inc{background:#fff1c7;color:#7a5800}.s-no{background:#fbe0dc;color:#a32a1a}.s-curso{background:#e6eefb;color:#2b4c80}.s-pend{background:#f1eee8;color:#6b756f}.s-nada{background:#faf8f3;color:#bbb}
+.corrses{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:end;background:#faf8f3;border:1px dashed #d9d2c4;border-radius:10px;padding:8px 10px;margin:10px 0}.corrses select{display:block;margin-top:2px;padding:5px;border-radius:8px}
 .selturno{font-size:.85rem;padding:4px 6px;margin-top:4px;border-radius:8px;border:1px solid #e0a39a;background:#fff;max-width:100%}
 .semres{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.semres span{padding:4px 10px;border-radius:99px;font-weight:800;font-size:.85rem}
 .chip{padding:4px 10px;border-radius:99px;font-weight:800;font-size:.85rem}
@@ -311,6 +317,27 @@ nav.bottom{display:none}
   .act .ic{display:none} .act{padding:12px}
   .score button{min-height:70px;font-size:.95rem}
 }
+
+/* ---- acabado profesional de los ejercicios ---- */
+.stage{background:linear-gradient(180deg,#fff 0%,#fbf9f4 100%);border:1px solid #ece6da;box-shadow:0 1px 2px rgba(30,40,35,.05),0 14px 34px rgba(30,45,38,.10)}
+.pic{border:1px solid #e4ddd0;box-shadow:0 8px 22px rgba(30,40,35,.12)}
+.word,.sent{color:#1f2a26;text-shadow:0 1px 0 #fff}
+.score{gap:12px}
+.score button{border:none;border-radius:18px;min-height:86px;color:#fff;letter-spacing:.01em;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 4px 0 rgba(0,0,0,.16),0 12px 24px rgba(30,40,35,.16);transition:transform .08s ease,box-shadow .08s ease,filter .15s;cursor:pointer;text-shadow:0 1px 1px rgba(0,0,0,.18)}
+.score button:hover{filter:brightness(1.06)}
+.score button:active{transform:translateY(3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 1px 0 rgba(0,0,0,.16),0 4px 10px rgba(30,40,35,.12)}
+.score button>span:first-child{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.22);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35);display:grid;place-items:center;font-size:1.25rem!important;line-height:1;margin-bottom:4px}
+.s-ok{background:linear-gradient(180deg,#3aa774 0%,#24804f 100%)}.s-hint{background:linear-gradient(180deg,#e7ac33 0%,#c4850f 100%)}.s-ko{background:linear-gradient(180deg,#dc5b45 0%,#b5372a 100%)}
+.choice{border:2px solid #e4ddd0;box-shadow:0 6px 16px rgba(30,40,35,.09);transition:transform .12s,box-shadow .12s,border-color .12s;cursor:pointer}
+.choice:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(30,40,35,.14);border-color:#b9d8c8}
+.choice.right{box-shadow:0 0 0 4px #2e8b5733,0 8px 20px rgba(30,40,35,.12)}
+.q,.step3{border:1px solid #e4ddd0;box-shadow:0 3px 10px rgba(30,40,35,.07)}
+.q.on{box-shadow:0 0 0 3px #2e8b5726,0 3px 10px rgba(30,40,35,.07)}.step3.on{box-shadow:0 0 0 3px #2e8b5726,0 3px 10px rgba(30,40,35,.07)}
+.cue{border-left:4px solid #d9a13a;box-shadow:0 2px 8px rgba(30,40,35,.06)}
+.hidden-ans{border:1px dashed #e0b45c;box-shadow:0 2px 6px rgba(160,110,20,.08)}
+.fam{box-shadow:0 2px 10px rgba(52,85,122,.08)}
+.tcumplido{box-shadow:0 6px 18px rgba(31,107,74,.15)}
+.bigtimer,.tally{text-shadow:0 2px 0 #fff,0 6px 18px rgba(30,45,38,.12)}
 </style>
 </head>
 <body>
@@ -1454,20 +1481,24 @@ function terapiaHTML(conBoton){const f=perfil().inicioTerapia;
 let semOff=0, diaF=null, revT=0;
 const SESN={m:'mañana',t:'tarde'}, SESLIM={m:15,t:23};
 function estadoSes(f,b){const pl=planDe(new Date(f+'T12:00'));const lst=b==='m'?pl.man:pl.tar;const lim=new Date(f+'T'+String(SESLIM[b]).padStart(2,'0')+':00:00').getTime();
-  const Rd=DB.resultados.filter(r=>r.fecha===f&&lst.includes(r.ejercicio)&&(r.ts||0)<lim);
+  const ini0=new Date(f+'T'+(b==='m'?'00':'15')+':00:00').getTime();
+  const Rd=DB.resultados.filter(r=>r.fecha===f&&EXM[r.ejercicio]&&(r.ts||0)>=ini0&&(r.ts||0)<lim);
   const hechos=new Set(Rd.filter(r=>!(r.det&&r.det.abandono)&&!(r.ejercicio==='conversacion'&&r.det&&r.det.incompleta)).map(r=>r.ejercicio));
   const quien=[...new Set(Rd.map(r=>r.persona).filter(Boolean))];
   const n=hechos.size,N=lst.length,cerrada=Date.now()>=lim,ini=perfil().inicioTerapia;
+  const T=A('turno:'+f+':'+b)||{};
   let est=!ini||f<ini?'antes':f>hoyStr()?'futuro':n>=N?'hecha':!cerrada?(n?'curso':'pend'):n?'inc':'no';
-  return {f,b,est,n,N,lst,falt:lst.filter(x=>!hechos.has(x)),quien,lim,asig:(A('turno:'+f+':'+b)||{}).q||''};}
+  const auto=est;if(T.est&&est!=='antes'&&est!=='futuro')est=T.est;
+  return {f,b,est,auto,corr:!!T.est&&est!==auto,n,N,lst,hechos,falt:lst.filter(x=>!hechos.has(x)),quien,ini0,lim,asig:T.q||''};}
 const ESTS={hecha:['s-hecha','Hecha'],inc:['s-inc','Incompleta'],no:['s-no','No hecha'],curso:['s-curso','En curso'],pend:['s-pend','Pendiente'],antes:['s-nada','–'],futuro:['s-nada','–']};
 function celSes(E){const [c,t]=ESTS[E.est];const fam=perfil().familiares||[];
   let sub='';
   if(E.est==='hecha')sub=E.quien.map(esc).join(', ');
-  else if(E.est==='inc')sub=`${E.n} de ${E.N} · ${E.quien.map(esc).join(', ')}`;
+  else if(E.est==='inc')sub=E.corr?'':`${E.n} de ${E.N} · ${E.quien.map(esc).join(', ')}`;
   else if(E.est==='curso')sub=`${E.n} de ${E.N} · hasta las ${SESLIM[E.b]}:00`;
   else if(E.est==='pend')sub=`hasta las ${SESLIM[E.b]}:00`;
   else if(E.est==='no')sub=`<select class="selturno" data-turno="${E.f}:${E.b}" title="¿A quién le tocaba?"><option value="">¿A quién le tocaba?</option>${fam.map(n=>`<option value="${esc(n)}" ${E.asig===n?'selected':''}>Le tocaba a ${esc(n)}</option>`).join('')}</select>`;
+  if(E.corr&&E.est!=='no')sub=(sub?sub+' · ':'')+'corregido a mano'+(E.asig?' · '+esc(E.asig):'');
   return `<td class="cs ${c}"><b>${t}</b>${sub?`<div class="small">${sub}</div>`:''}</td>`;}
 function notas(){return Object.entries(DB.ajustes).filter(([k,x])=>k.startsWith('nota:')&&x&&x.v&&!x.v.del).map(([k,x])=>({id:k,...x.v})).sort((a,b)=>b.ts-a.ts);}
 const vistoNota=()=>Number(localStorage.getItem('hablamos_notavisto')||0);
@@ -1485,13 +1516,13 @@ function calendarioSes(){
    ${dias.map((f,i)=>{const n=NN.filter(x=>x.f===f).length;const fut=E[i][0].est==='futuro'||E[i][0].est==='antes';
      return `<tr class="${f===hoyStr()?'hoy':''}"><td class="cdia">${new Date(f+'T12:00').toLocaleDateString('es-ES',{weekday:'short',day:'numeric'})}${f===hoyStr()?'<div class="small">hoy</div>':''}</td>${celSes(E[i][0])}${celSes(E[i][1])}<td>${fut?'':`<button class="btn small ghost" data-act="verDia" data-f="${f}">Ver y anotar${n?` <span class="nbadge">${n}</span>`:''}</button>`}</td></tr>`;}).join('')}
    </table></div>
-   <p class="small muted" style="margin-bottom:0">Verde: sesión hecha · Amarillo: incompleta · Rojo: no se hizo. La app lo marca sola: la sesión de mañana cuenta hasta las 15:00 y la de tarde hasta las 23:00. Quién la hizo se rellena solo; si no se hizo, podéis indicar a quién le tocaba.</p></div>`;}
+   <p class="small muted" style="margin-bottom:0">Verde: sesión hecha · Amarillo: incompleta · Rojo: no se hizo. La app lo marca sola por la hora: lo que se hace antes de las 15:00 cuenta como sesión de mañana y lo que se hace de 15:00 a 23:00, como sesión de tarde (da igual qué ejercicios sean). Quién la hizo se rellena solo; si no se hizo, podéis indicar a quién le tocaba. Si algo no se registró, se puede corregir en «Ver y anotar».</p></div>`;}
 function revisarSesiones(){if(PRUEBAS)return;if(sb&&!window.__pullHecho)return;if(Date.now()-revT<30000)return;revT=Date.now();
   const ini=perfil().inicioTerapia;if(!ini)return;const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-14);
   for(let i=0;i<=14;i++){const f=hoyStr(d);d.setDate(d.getDate()+1);if(f<ini)continue;
     ['m','t'].forEach(b=>{const E=estadoSes(f,b),id='ev:ses_'+f+'_'+b,ya=A(id);
       if(E.est==='no'||E.est==='inc'){const txt='Sesión de '+SESN[b]+' '+(E.est==='no'?'sin hacer':'incompleta');
-        const sub=fLarga(f)+(E.est==='inc'?' · '+E.n+' de '+E.N+' ejercicios · '+E.quien.join(', '):E.asig?' · le tocaba a '+E.asig:'');
+        const sub=fLarga(f)+(E.est==='inc'?(E.corr?'':' · '+E.n+' de '+E.N+' ejercicios')+(E.asig?' · '+E.asig:E.quien.length?' · '+E.quien.join(', '):''):E.asig?' · le tocaba a '+E.asig:'');
         if(!ya||(!ya.del&&(ya.txt!==txt||ya.sub!==sub)))setA(id,{tipo:'ses',txt,sub,by:'App',ts:ya&&ya.ts||E.lim,est:E.est});}
       else if(E.est==='hecha'&&ya&&!ya.del)setA(id,{...ya,del:true});});}}
 function vDia(f){
@@ -1499,10 +1530,15 @@ function vDia(f){
   const notaForm=(b,ex)=>{const k=b+'_'+(ex||'gen');return `<div class="ntform"><select id="ntt_${k}"><option value="obs">Observación</option><option value="prop">Propuesta de mejora</option></select><textarea id="nt_${k}" rows="2" placeholder="${ex?'Cómo fue, qué le costó, qué cambiarías…':'Algo sobre la sesión en general…'}"></textarea><button class="btn small" data-act="notaAdd" data-f="${f}" data-b="${b}" data-ex="${ex||''}">Guardar</button></div>`;};
   const listaN=(b,ex)=>NN.filter(n=>n.b===b&&(n.ex||'')===(ex||'')).sort((a,c)=>a.ts-c.ts).map(n=>`<div class="nota ${n.tipo==='prop'?'prop':''}"><span class="ntip">${n.tipo==='prop'?'Propuesta de mejora':'Observación'}</span> ${esc(n.txt)}<div class="small muted">${esc(n.by)} · ${haceTxt(n.ts)}${n.by===persona?` · <button class="lnk" data-act="notaDel" data-id="${n.id}">borrar</button>`:''}</div></div>`).join('');
   const bloque=b=>{const E=estadoSes(f,b);const [c,t]=ESTS[E.est];
-    const R=DB.resultados.filter(r=>r.fecha===f);
-    return `<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Sesión de ${SESN[b]} <span class="small muted">(hasta las ${SESLIM[b]}:00)</span></h2><span class="chip ${c}">${t}${E.quien.length?' · '+E.quien.map(esc).join(', '):E.asig?' · le tocaba a '+esc(E.asig):''}</span></div>
-     ${E.lst.map(ex=>{const rs=R.filter(r=>r.ejercicio===ex);
-       const res=rs.length?rs.map(r=>{const p=pctR(r);const tarde=(r.ts||0)>=E.lim;return `<span class="small">${p!=null?'<b>'+p+'%</b>':''} con ${esc(r.persona)} a las ${new Date(r.ts).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}${r.det&&r.det.abandono?' · abandono':''}${tarde?' · <span style="color:var(--ko)">fuera de hora</span>':''}</span>`;}).join('<br>'):'<span class="small" style="color:var(--ko)">No se hizo</span>';
+    const R=DB.resultados.filter(r=>r.fecha===f&&(r.ts||0)>=E.ini0&&(r.ts||0)<E.lim);
+    const lista=[...new Set([...R.map(r=>r.ejercicio).filter(x=>EXM[x]),...(E.est==='hecha'&&E.n>=E.N?[]:E.lst)])];
+    const fam=perfil().familiares||[];
+    const corr=E.est==='antes'||E.est==='futuro'?'':`<div class="corrses"><label class="small">Estado de la sesión <select data-corr="${f}:${b}"><option value="">Automático (${ESTS[E.auto][1].toLowerCase()})</option>${[['hecha','Hecha'],['inc','Incompleta'],['no','No hecha']].map(([v,t2])=>`<option value="${v}" ${E.corr&&E.est===v?'selected':''}>${t2}</option>`).join('')}</select></label>
+      <label class="small">Quién la hizo o le tocaba <select data-turno="${f}:${b}"><option value="">${E.quien.length?'Automático ('+E.quien.map(esc).join(', ')+')':'Sin indicar'}</option>${fam.map(n=>`<option value="${esc(n)}" ${E.asig===n?'selected':''}>${esc(n)}</option>`).join('')}</select></label>
+      <span class="small muted">Usadlo si algo no se registró (por ejemplo, se hizo sin conexión o en modo práctica).</span></div>`;
+    return `<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Sesión de ${SESN[b]} <span class="small muted">(${b==='m'?'hasta las 15:00':'de 15:00 a 23:00'})</span></h2><span class="chip ${c}">${t}${(E.est==='inc'||E.est==='curso')&&!E.corr?' · '+E.n+' de '+E.N:''}${E.corr?' · corregido':''}${E.asig?' · '+esc(E.asig):E.quien.length?' · '+E.quien.map(esc).join(', '):''}</span></div>
+     ${corr}${lista.map(ex=>{const rs=R.filter(r=>r.ejercicio===ex);
+       const res=rs.length?rs.map(r=>{const p=pctR(r);const tarde=false;return `<span class="small">${p!=null?'<b>'+p+'%</b>':''} con ${esc(r.persona)} a las ${new Date(r.ts).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}${r.det&&r.det.abandono?' · abandono':''}${tarde?' · <span style="color:var(--ko)">fuera de hora</span>':''}</span>`;}).join('<br>'):'<span class="small" style="color:var(--ko)">No se hizo</span>';
        return `<div class="diaex"><div class="row" style="justify-content:space-between;align-items:baseline"><b>${esc(EXM[ex].n)}</b><span>${res}</span></div>${listaN(b,ex)}${notaForm(b,ex)}</div>`;}).join('')}
      <div class="diaex"><b>La sesión en general</b>${listaN(b,'')}${notaForm(b,'')}</div></div>`;};
   return `<button class="btn ghost small" data-act="go" data-v="progreso">← Progreso</button>
@@ -1781,9 +1817,11 @@ function editorHTML(id){
 function resTxt(r){if(r.ejercicio==='categorias')return `<b>${r.extra||0}</b> palabras`; if(r.ejercicio==='conversacion')return `${Math.round((r.extra||0)/60)} min de charla${r.total?` · ${r.ok} de ${r.total} respuestas sin ayuda`:''}`; const p=pctR(r);return `✓${r.ok} ${r.pista} ✕${r.fallo} · <span class="pct">${p}%</span>`;}
 
 /* ---------------- Motor de ejercicios ---------------- */
+function idsFam(lista){const usados=new Set();return lista.map(f=>{let id=f.id;if(!id&&f.nombre){id='fam_'+slug(f.nombre);if(usados.has(id))id+='_'+slug(f.rel||'x');let n=2;const b=id;while(usados.has(id))id=b+'_'+(n++);}if(id)usados.add(id);return id;});}
+function famDePD(){const L=PD.familia.map(f=>({...f,nombre:(f.nombre||'').trim(),rel:(f.rel||'').trim()})).filter(f=>f.nombre);const I=idsFam(L);return L.map((f,i)=>({nombre:f.nombre,rel:f.rel,id:I[i]}));}
 function nietosYFamilia(){
-  const p=perfil(); const out=[];
-  (p.familia||DEF_FAMILIA).filter(f=>f.nombre).forEach(f=>out.push({id:f.id||'fam_'+slug(f.nombre),emo:'',nombre:f.nombre,rel:(f.rel||'familiar').toLowerCase(),cat:catDe(f.rel)}));
+  const p=perfil(); const out=[]; const FL=(p.familia||DEF_FAMILIA).filter(f=>f.nombre), IDS=idsFam(FL);
+  FL.forEach((f,i)=>out.push({id:IDS[i],emo:'',nombre:f.nombre,rel:(f.rel||'familiar').toLowerCase(),cat:catDe(f.rel)}));
   (p.nietos||[]).filter(n=>n.nombre&&!out.some(o=>o.id==='nieto_'+slug(n.nombre))).forEach(n=>out.push({id:'nieto_'+slug(n.nombre),emo:'',nombre:n.nombre,rel:'nieto/a',cat:'Nietos'}));
   return out;
 }
@@ -1856,7 +1894,7 @@ function startEx(id,practica,extraMin){
   view='run'; render(); if(!practica)latido();
 }
 function famBox(html){return `<div class="fam"><b>Para el familiar:</b> ${html}</div>`;}
-function scoreBtns(){return `<div class="score"><button class="s-ok" data-act="mark" data-r="ok"><span style="font-size:1.6rem">✓</span>Acierto</button><button class="s-hint" data-act="mark" data-r="pista"><span style="font-size:1.6rem"></span>Con pista</button><button class="s-ko" data-act="mark" data-r="fallo"><span style="font-size:1.6rem">✕</span>Fallo</button></div>`;}
+function scoreBtns(){return `<div class="score"><button class="s-ok" data-act="mark" data-r="ok"><span style="font-size:1.6rem">✓</span>Acierto</button><button class="s-hint" data-act="mark" data-r="pista"><span style="font-size:1.6rem">?</span>Con pista</button><button class="s-ko" data-act="mark" data-r="fallo"><span style="font-size:1.6rem">✕</span>Fallo</button></div>`;}
 function vRun(){
   const e=EXM[run.ex], t=run.trials[run.i], N=run.trials.length;
   const hechas=run.res.filter(Boolean).length;
@@ -2016,6 +2054,8 @@ function sigPlan(id){const p=planDe(new Date());const lst=[...p.man,...p.tar];co
 /* ---------------- Progreso ---------------- */
 function lunesDe(f){const d=new Date(f+'T12:00:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return hoyStr(d);}
 function fmtF(f){const [y,m,d]=f.split('-');return d+'/'+m;}
+function fmtFS(f){const w=new Date(f+'T12:00').toLocaleDateString('es-ES',{weekday:'short'}).replace('.','');return w[0].toUpperCase()+w.slice(1)+' '+fmtF(f);}
+const bloqueTs=ts=>new Date(Number(ts)).getHours()<15?'m':'t';
 const MESES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 function gruposProg(){
   const F=progF;
@@ -2025,11 +2065,11 @@ function gruposProg(){
   const m=new Map();
   for(const r of R){
     let k,lab;
-    if(F.grp==='sesion'){k=r.sesion_id||('d'+r.fecha+r.persona);lab=fmtF(r.fecha)+' '+(r.persona||'').slice(0,1);}
-    else if(F.grp==='dia'){k=r.fecha;lab=fmtF(r.fecha);}
+    if(F.grp==='sesion'){const bq=bloqueTs(r.ts);k=r.fecha+bq;lab=fmtFS(r.fecha)+' · '+(bq==='m'?'mañana':'tarde');}
+    else if(F.grp==='dia'){k=r.fecha;lab=fmtFS(r.fecha);}
     else if(F.grp==='semana'){k=lunesDe(r.fecha);lab='sem '+fmtF(k);}
     else {k=r.fecha.slice(0,7);lab=MESES[+k.slice(5)-1]+' '+k.slice(2,4);}
-    if(!m.has(k))m.set(k,{k,f:r.fecha,lab,ts:r.ts,ok:0,pista:0,fallo:0,total:0,pal:0,ncat:0,seg:0,ab:0,per:new Set(),ex:{}});
+    if(!m.has(k))m.set(k,{k,f:r.fecha,b:F.grp==='sesion'?bloqueTs(r.ts):null,lab,ts:r.ts,ok:0,pista:0,fallo:0,total:0,pal:0,ncat:0,seg:0,ab:0,per:new Set(),ex:{}});
     const g=m.get(k);if(ab(r))g.ab++;if(F.ex==='todos'&&r.ejercicio==='conversacion'){g.per.add(r.persona);continue;}g.ts=Math.min(g.ts,r.ts);g.ok+=r.ok||0;g.pista+=r.pista||0;g.fallo+=r.fallo||0;g.total+=r.total||0;g.seg+=r.segundos||0;g.per.add(r.persona);
     if(r.ejercicio==='categorias'){g.pal+=r.extra||0;g.ncat++;}
     if(r.ejercicio==='conversacion'){g.conv=(g.conv||0)+(r.extra||0);}
@@ -2037,7 +2077,7 @@ function gruposProg(){
   }
   // días de terapia sin ninguna práctica: se añaden como huecos visibles
   if(F.ex==='todos'&&F.per==='todos'&&(F.grp==='dia'||F.grp==='sesion')){const con=new Set([...m.values()].map(g=>g.f));
-    diasTerapia().forEach(f=>{if(!con.has(f))m.set('v'+f,{k:'v'+f,f,lab:fmtF(f)+(F.grp==='sesion'?' –':''),ts:new Date(f+'T12:00').getTime(),ok:0,pista:0,fallo:0,total:0,pal:0,ncat:0,seg:0,ab:0,per:new Set(),ex:{},vacio:true});});}
+    diasTerapia().forEach(f=>{if(!con.has(f))m.set('v'+f,{k:'v'+f,f,lab:fmtFS(f),ts:new Date(f+'T12:00').getTime(),ok:0,pista:0,fallo:0,total:0,pal:0,ncat:0,seg:0,ab:0,per:new Set(),ex:{},vacio:true});});}
   let G=[...m.values()].sort((a,b)=>a.ts-b.ts);
   // estado del día (completo o no) en la última columna de cada día
   if(F.grp==='dia'||F.grp==='sesion'){const dias=new Set(diasTerapia());const ult={};G.forEach((g,i)=>ult[g.f]=i);
@@ -2125,12 +2165,11 @@ function tablaProg(G,M){
     if(id==='conversacion')return `<td>${Math.round(e.pal/60)} min</td>`;
     if(!e.total)return '<td class="c0">–</td>';const p=Math.round(100*(e.ok+0.5*e.pista)/e.total);return `<td class="${p>=80?'cok':p>=60?'cmid':'cko'}">${p}%${fl}</td>`;};
   const vals=G.map(g=>M.v(g));
-  return `<div class="scroll"><table class="cmp"><tr><th>Ejercicio</th>${G.map(g=>`<th class="${g.vacio?'thvacio':g.est&&!g.est.completo?'thinc':''}" title="${[...g.per].map(esc).join(', ')}">${esc(g.lab)}</th>`).join('')}</tr>
+  return `<div class="scroll"><table class="cmp"><tr><th>Ejercicio</th>${G.map(g=>`<th class="${g.vacio?'thvacio':(()=>{if(!g.b)return g.est&&!g.est.completo?'thinc':'';const e=estadoSes(g.f,g.b).est;return e==='inc'||e==='no'?'thinc':'';})()}" title="${[...g.per].map(esc).join(', ')}">${esc(g.lab).replace(' · ','<br><span class=\"small\">')+(g.lab.includes(' · ')?'</span>':'')}</th>`).join('')}</tr>
    <tr class="tot"><td><b>${M.nom}</b></td>${vals.map(v=>`<td><b>${v==null?'–':v+M.uni}</b></td>`).join('')}</tr>
    <tr><td>Cambio <span class="small muted">(frente a la columna anterior)</span></td>${G.map((g,i)=>cambioCel(G,i,M)).join('')}</tr>
    <tr><td>Con quién</td>${G.map(g=>`<td class="small">${g.vacio?'<span class="c0">nadie</span>':[...g.per].map(esc).join(', ')}</td>`).join('')}</tr>
    <tr class="minrow"><td>Minutos practicados</td>${G.map(g=>{const mn=Math.round(g.seg/60),meta=progF.grp==='dia'?minDia():null;return `<td><b>${mn}</b>${meta?` <span class="small muted">/ ${meta}</span><div class="mini"><i style="width:${Math.min(100,100*mn/meta)}%"></i></div>`:''}</td>`;}).join('')}</tr>
-   ${(progF.grp==='dia'||progF.grp==='sesion')&&progF.ex==='todos'?`<tr><td>Plan del día</td>${G.map(estCel).join('')}</tr>`:''}
    ${progF.grp==='dia'||progF.grp==='sesion'?`<tr><td>Sesiones y anotaciones</td>${G.map(g=>{const n=notas().filter(x=>x.f===g.f).length;return `<td><button class="btn small ghost" data-act="verDia" data-f="${g.f}">Abrir${n?` <span class="nbadge">${n}</span>`:''}</button></td>`;}).join('')}</tr>`:''}
    <tr><td>Abandonos por saturación</td>${G.map(g=>`<td class="${g.ab?'cko':'c0'}">${g.ab?''+g.ab:'–'}</td>`).join('')}</tr>
    ${progF.ex==='todos'?exs.map(id=>`<tr><td>${EXM[id].n}</td>${G.map((g,i)=>cel(g.ex[id],id,flecha(G,i,id))).join('')}</tr>`).join(''):''}
@@ -2147,7 +2186,6 @@ function vProgreso(){
   const hist=[...DB.resultados].reverse().slice(0,60);
   const grpNom={sesion:'sesiones',dia:'días',semana:'semanas',mes:'meses'}[F.grp];
   return `<h1>Progreso</h1>${terapiaHTML()}
-  ${calendarioSes()}
   <div class="card">
    <div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2 style="margin-bottom:2px">${M.nom}</h2><p class="small muted" style="margin:0">${M.max===100?'Aciertos más la mitad de las respuestas con pista, sobre el total.':''} ${F.ex==='todos'?'Todos los ejercicios':EXM[F.ex].n} · ${F.per==='todos'?'toda la familia':esc(F.per)} · ${F.n>0?'últimas '+F.n:'todas las'} ${grpNom}</p></div>
     <div class="segs">${opt('vista','tabla','Tabla',F.vista)}${opt('vista','grafica','Gráfica',F.vista)}</div></div>
@@ -2164,7 +2202,8 @@ function vProgreso(){
     <label>Comparar<select data-pf="n">${[[5,'Últimas 5'],[10,'Últimas 10'],[20,'Últimas 20'],[0,'Todas']].map(([v,t])=>`<option value="${v}" ${F.n===v?'selected':''}>${t}</option>`).join('')}</select></label>
    </div>
    ${F.vista==='grafica'?grafProg(G,M):tablaProg(G,M)}
-  </div>`;
+  </div>
+  ${calendarioSes()}`;
 }
 
 
@@ -2287,10 +2326,11 @@ function vAjustes(){
   <div class="card"><h2>Perfil</h2>
    <label>Nombre con el que la app la saluda<input id="fNombre" value="${esc(p.nombre)}"></label>
    <label style="display:block;margin-top:10px">Quiénes hacen los ejercicios con ella (separados por comas)<input id="fFam" value="${esc(p.familiares.join(', '))}"></label>
-   <h3 style="margin-top:18px">Familia</h3><p class="small muted" style="margin-top:0">Todas las personas de su vida en una sola lista. Elige para cada una su parentesco respecto a ${esc(p.nombre)}: hijos, nietos, sobrinos, titas, titos… Salen en «¿Quién es? La familia», en la conversación con fotos y en las preguntas personales.</p>
+   <h3 style="margin-top:18px">Familia</h3><p class="small muted" style="margin-top:0">Todas las personas de su vida en una sola lista. Elige para cada una su parentesco respecto a ${esc(p.nombre)}: hijos, nietos, sobrinos, titas, titos… Poned una foto a cada persona: al guardar, pasan solas al ejercicio «¿Quién es? La familia». También salen en las preguntas personales.</p>
    ${(()=>{const idx=PD.familia.map((f,i)=>({...f,i,c:f.rel?catDe(f.rel):''}));const ords=[...CATFAM.map(c=>c[0])];
      const opts=rel=>`<option value="" ${rel?'':'selected'}>Parentesco…</option>`+CATFAM.map(([g,l])=>`<optgroup label="${g}">${l.map(r=>`<option value="${r}" ${(rel||'').toLowerCase().replace('/a','')===r.toLowerCase()?'selected':''}>${r}</option>`).join('')}</optgroup>`).join('');
-     const row=f=>`<div class="famrow"><input placeholder="Nombre" value="${esc(f.nombre)}" data-pd="familia" data-i="${f.i}" data-c="nombre"><select data-pd="familia" data-i="${f.i}" data-c="rel" data-rr="1">${opts(f.rel)}</select><button class="btn small danger" data-act="famDel" data-l="familia" data-i="${f.i}">✕</button></div>`;
+     const IDS=idsFam(PD.familia.map(x=>({...x,nombre:(x.nombre||'').trim()})));
+     const row=f=>{const fid=IDS[f.i];const tiene=fid&&(A('fotos')||{})[fid];return `<div class="famrow fr5"><button class="famfoto ${tiene?'':'vacia'}" data-act="${tiene?'foto':'famFoto'}" data-id="${fid||''}" data-i="${f.i}" title="${tiene?'Ver o cambiar la foto':'Añadir foto'}">${tiene?picHTML(fid,''):'<span>＋<br>Foto</span>'}</button><input placeholder="Nombre" value="${esc(f.nombre)}" data-pd="familia" data-i="${f.i}" data-c="nombre"><select data-pd="familia" data-i="${f.i}" data-c="rel" data-rr="1">${opts(f.rel)}</select><button class="btn small sec famsub" data-act="famFoto" data-i="${f.i}">${tiene?'Cambiar foto':'Subir foto'}</button><button class="btn small danger" data-act="famDel" data-l="familia" data-i="${f.i}">✕</button></div>`;};
      const sin=idx.filter(f=>!f.c);
      return ords.map(g=>{const l=idx.filter(f=>f.c===g);return l.length?`<div class="famgrp">${g} <span class="small muted">(${l.length})</span></div>`+l.map(row).join(''):'';}).join('')+(sin.length?`<div class="famgrp">Nuevos</div>`+sin.map(row).join(''):'');})()}
    <div class="row" style="gap:8px;margin-top:8px;align-items:center"><select id="famNuevaCat" style="max-width:200px">${CATFAM.map(([g,l])=>`<optgroup label="${g}">${l.map(r=>`<option value="${r}">${r}</option>`).join('')}</optgroup>`).join('')}</select><button class="btn small sec" data-act="famAdd" data-l="familia">＋ Añadir persona</button></div>
@@ -2443,12 +2483,15 @@ const ACT={
  plinAll:d=>{progF.lin=d.v==='1'?EX.map(e=>e.id).filter(id=>!['categorias','conversacion'].includes(id)):[];render();},
  guardarPerfil:()=>{
    const fam=$('#fFam').value.split(',').map(s=>s.trim()).filter(Boolean);
-   const familia=PD.familia.map(f=>({nombre:f.nombre.trim(),rel:(f.rel||'').trim(),...(f.id?{id:f.id}:{})})).filter(f=>f.nombre);
+   const familia=famDePD();
    const nie=PD.nietos.map(n=>({nombre:n.nombre.trim()})).filter(n=>n.nombre);
    setA('perfil',{...perfil(),nombre:$('#fNombre').value.trim()||'Mamá',familiares:fam.length?fam:DEF_PERFIL.familiares,familia,nietos:nie,minDia:Number($('#fMin').value)||40});
    PD=null;
    toast('Perfil guardado');render();},
  foto:d=>abrirFoto(d.id),
+ famFoto:d=>{const i=Number(d.i),f=PD&&PD.familia[i];if(!f||!(f.nombre||'').trim()){toast('Escribe primero el nombre');return;}
+   const fam=famDePD();const ids=idsFam(PD.familia.map(x=>({...x,nombre:(x.nombre||'').trim()})));PD.familia.forEach((x,j)=>{if(ids[j])x.id=ids[j];});
+   setA('perfil',{...perfil(),familia:fam.map((x,j)=>x)});fotoId=ids[i];$('#fileFoto').click();},
  fotoSubir:()=>{$('#layer').innerHTML='';$('#fileFoto').click();},
  fotoAjustar:()=>editorFoto(fotoId,srcFoto(fotoId)),
  galUsar:d=>{const o=__galOpts[+d.i];const F={...(A('fotos')||{})};if(o.orig)delete F[fotoId];else F[fotoId]=o.u;setA('fotos',F);render();abrirFoto(fotoId);},
@@ -2509,7 +2552,7 @@ const ACT={
 document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t)return;const f=ACT[t.dataset.act];if(f)f(t.dataset,t);});
 document.addEventListener('keydown',e=>{if(e.target.id==='chatTxt'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();enviarMsg();}});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='chatTxt'){chatBorrador=t.value;t.style.height='auto';t.style.height=Math.min(140,t.scrollHeight)+'px';return;}if(t.dataset&&t.dataset.ff){FF[t.dataset.ff]=t.value;pintarFotos();return;}if(t.dataset&&t.dataset.pd&&PD){PD[t.dataset.pd][Number(t.dataset.i)][t.dataset.c]=t.value;}});
-document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.turno){const [f,b]=t.dataset.turno.split(':');setA('turno:'+f+':'+b,{q:t.value,by:persona||'',ts:Date.now()});revT=0;render();return;}if(t.dataset&&t.dataset.rr&&PD){PD[t.dataset.pd][Number(t.dataset.i)][t.dataset.c]=t.value;render();}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.corr){const [f,b]=t.dataset.corr.split(':');setA('turno:'+f+':'+b,{...(A('turno:'+f+':'+b)||{}),est:t.value,by:persona||'',ts:Date.now()});revT=0;render();return;}if(t.dataset&&t.dataset.turno){const [f,b]=t.dataset.turno.split(':');setA('turno:'+f+':'+b,{...(A('turno:'+f+':'+b)||{}),q:t.value,by:persona||'',ts:Date.now()});revT=0;render();return;}if(t.dataset&&t.dataset.rr&&PD){PD[t.dataset.pd][Number(t.dataset.i)][t.dataset.c]=t.value;render();}});
 document.addEventListener('change',async e=>{
   if(e.target.dataset&&e.target.dataset.rgdia){RGD=e.target.value;RGsel=new Set();pintarRegDia();return;}
   if(e.target.dataset&&e.target.dataset.rgsel){const id=e.target.dataset.rgsel;e.target.checked?RGsel.add(id):RGsel.delete(id);pintarRegDia();return;}
@@ -2541,7 +2584,7 @@ function tiempoReal(){
 /* App instalable (icono en el móvil, la tablet o el PC) */
 let instalarEvt=null;
 const esApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-const APP_VERSION='v40';
+const APP_VERSION='v42';
 if('serviceWorker' in navigator&&location.protocol==='https:'){
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
     const buscar=()=>reg.update().catch(()=>{});
