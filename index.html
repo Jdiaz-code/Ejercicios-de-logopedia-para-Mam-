@@ -34,7 +34,7 @@ nav.side button.on{background:rgba(255,255,255,.16);color:#fff}
 nav.side button{display:flex;align-items:center;gap:12px}
 .nico{width:34px;height:34px;border-radius:9px;background:#fff;padding:2px;flex:0 0 auto;object-fit:contain;box-shadow:0 1px 3px #0003}
 .mdx-mico{width:34px;height:34px;object-fit:contain;vertical-align:middle}
-main{flex:1;max-width:1000px;margin:0 auto;padding:18px 18px 110px;width:100%}
+main{flex:1;min-width:0;max-width:1000px;margin:0 auto;padding:18px 18px 110px;width:100%}
 header.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
 header.top .grow{flex:1}
 .chip{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1.5px solid var(--line);padding:8px 14px;border-radius:999px;font-weight:600;font-size:.95rem}
@@ -114,6 +114,7 @@ details.info[open] summary{border-radius:10px 10px 0 0}
 .filtros label{font-size:.82rem;font-weight:700;color:var(--muted)}.filtros select{margin-top:4px;font-size:.95rem;padding:10px}
 .scroll{overflow-x:auto}
 table.cmp th,table.cmp td{text-align:center;white-space:nowrap}table.cmp td:first-child,table.cmp th:first-child{text-align:left;position:sticky;left:0;background:var(--card)}
+table.cmp td div.small{white-space:normal;min-width:110px;max-width:170px;margin:0 auto}
 table.cmp .tot td{background:#f4f8f6}
 .cok{background:var(--okSoft);color:var(--ok);font-weight:700}.cmid{background:var(--hintSoft);color:#8a5a00;font-weight:700}.cko{background:var(--koSoft);color:var(--ko);font-weight:700}.c0{color:#bbb}
 .up{color:var(--ok);font-weight:700}.down{color:var(--ko);font-weight:700}
@@ -266,6 +267,19 @@ nav.bottom .navbadge{position:absolute;margin:0 0 0 22px;font-size:.6rem;padding
 .metatot{padding-top:26px}
 .edtag{display:inline-block;font-size:.72rem;font-weight:800;color:#1f6b4a;background:#dff1e7;border:1px solid #9cc9b4;border-radius:7px;padding:1px 7px;margin-left:6px;vertical-align:middle}
 .famgrp{margin:14px 0 6px;font-weight:800;color:var(--pri);font-size:.95rem}
+.tcumplido{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#e2f1ea;border:2px solid #2e8b57;border-radius:14px;padding:10px 14px;margin-bottom:10px}.tcumplido b{display:block;color:#1f6b4a;font-size:1.1rem}.tcumplido span{font-size:.9rem}.tcumplido .btn{margin:0}
+.sesfin{background:linear-gradient(135deg,#2e8b57,#1f6b4a);color:#fff;border-radius:20px;padding:26px 20px;text-align:center;margin-bottom:16px;box-shadow:0 8px 24px #1f6b4a40}.sesfin .sfbig{font-size:2rem;font-weight:900;line-height:1.15;margin-bottom:8px}.sesfin p{margin:4px 0;font-size:1.05rem}
+.calses{width:100%;border-collapse:separate;border-spacing:4px}.calses th{font-size:.85rem;text-align:left;padding:4px 6px}.calses td{padding:8px 10px;border-radius:10px;vertical-align:middle}.calses .cdia{font-weight:800;text-transform:capitalize;white-space:nowrap}.calses tr.hoy .cdia{color:var(--pri)}
+.cs b{display:block;font-size:.95rem}.s-hecha{background:#dff3e6;color:#1f6b4a}.s-inc{background:#fff1c7;color:#7a5800}.s-no{background:#fbe0dc;color:#a32a1a}.s-curso{background:#e6eefb;color:#2b4c80}.s-pend{background:#f1eee8;color:#6b756f}.s-nada{background:#faf8f3;color:#bbb}
+.selturno{font-size:.85rem;padding:4px 6px;margin-top:4px;border-radius:8px;border:1px solid #e0a39a;background:#fff;max-width:100%}
+.semres{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.semres span{padding:4px 10px;border-radius:99px;font-weight:800;font-size:.85rem}
+.chip{padding:4px 10px;border-radius:99px;font-weight:800;font-size:.85rem}
+.nbadge{display:inline-block;background:var(--pri);color:#fff;border-radius:99px;padding:0 7px;font-size:.75rem;margin-left:2px}
+.diaex{border-top:1px solid #ece6da;padding:12px 0}.diaex:first-of-type{border-top:none}
+.ntform{display:grid;grid-template-columns:auto 1fr auto;gap:6px;margin-top:8px;align-items:start}.ntform textarea{min-height:40px;font:inherit;padding:6px 8px;border-radius:8px;border:1px solid #d9d2c4}.ntform select{padding:6px;border-radius:8px}.ntform .btn{margin:0}@media(max-width:600px){.ntform{grid-template-columns:1fr}}
+.nota{background:#eef3fb;border-left:4px solid #3b7dd8;border-radius:10px;padding:8px 10px;margin-top:8px;font-size:.95rem}.nota.prop{background:#fff4e0;border-left-color:#d9822b}.ntip{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.03em;color:#3b5f99}.nota.prop .ntip{color:#a05a10}
+.lnk{background:none;border:none;padding:0;color:var(--pri);text-decoration:underline;cursor:pointer;font:inherit}
+.cmp .fl{font-size:.75rem;font-weight:700;opacity:.85}.cmp .fl.up{color:var(--ok)}.cmp .fl.down{color:var(--ko)}
 .evbox{margin-top:10px;padding:10px 12px;border-radius:12px;font-size:.92rem}.evbox.ok{background:#e2f1ea;color:#1f4a3d}.evbox.bajo{background:#fbe9e6;color:#7a2318}.evbox.alto{background:#fff8e6;color:#5c4400}
 .evid li{margin-bottom:6px}.aviso-ayer{background:#fbe9e6;border:1.5px solid #e3a49b;color:#6e1f15;border-radius:12px;padding:8px 14px;margin:0 0 14px;font-size:.95rem}
 .cmp .minrow td{background:#f1efe9;border-top:2px solid #d8d1c4;border-bottom:2px solid #d8d1c4}.cmp .minrow td:first-child{font-weight:800}
@@ -675,11 +689,11 @@ const EX = [
   como:['Di la categoría: “Dime frutas, todas las que se te ocurran”.','Pulsa “Empezar”. Corre un minuto.','Cada vez que diga una palabra válida, pulsa el botón grande “+1”. Las repetidas no cuentan.','Si se atasca, puedes animar: “¿y en verano qué fruta comemos?”.'],
   ej:[['f','Dime animales. ¡Ya!'],['m','Perro… gato… vaca…'],['f','(+1, +1, +1)'],['m','…el que hace pío…'],['f','¿Cómo se llama el que hace pío?'],['m','Pájaro.'],['n','+1. Al final: 6 palabras.']],
   subir:'No hay niveles: compara el número de palabras con semanas anteriores en Progreso.'},
- {id:'frases',n:'Alargar frases',ic:'+',bl:'Frases',tr:'Construir frases',reps:'6 fotos · 5 min',lv:['Repite','Sola'],
-  obj:'Ayuda a construir frases más largas paso a paso: primero el verbo, luego quién lo hace, luego qué o dónde.',
-  como:['Enseña la foto de la acción.','Pulsa “Siguiente paso” para mostrar cada nivel: 1 palabra → 2 palabras → frase completa.','En “Repite”: dices tú cada paso y ella lo repite. En “Sola”: le preguntas “¿qué hace?” y ella intenta construirlo.','Marca según cómo dijo la frase completa.'],
-  ej:[['f','Mira. ¿Qué hace? … Come.'],['m','Come.'],['f','El niño come.'],['m','El niño come.'],['f','El niño come pan.'],['m','El niño… come pan.'],['n','Acierto.']],
-  subir:'Cuando repita las frases completas sin fallos 2 días seguidos, pasa a “Sola”.'},
+ {id:'frases',n:'¿Qué está haciendo?',ic:'+',bl:'Frases',tr:'Decir la acción',reps:'6 fotos · 5 min',lv:['Normal'],
+  obj:'Se le enseña la foto de una persona haciendo algo y se le pregunta «¿Qué está haciendo?». Trabaja encontrar el verbo (cocinar, comer, leer…) por sí misma, que es lo que le cuesta: repetir una frase le sale bien, pero decir la acción ella sola no.',
+  como:['Enseña la foto y pregunta: «¿Qué está haciendo?».','Espera 5–10 segundos sin ayudar.','Si no le sale, ayúdala: haz el gesto, dile la primera sílaba («co…») o dale a elegir entre dos («¿come o cocina?»).','Marca «Sin ayuda» si lo dijo ella sola, o «Con ayuda» si necesitó alguna pista.'],
+  ej:[['f','Mira. ¿Qué está haciendo?'],['m','Eso… la comida…'],['f','Co…'],['m','¡Cocina! Está cocinando.'],['n','Con ayuda.']],
+  subir:'Tiene un solo nivel. Si casi siempre le sale sin ayuda, añadid fotos de acciones menos habituales en el contenido del ejercicio.'},
  {id:'completar',n:'Completar frases',ic:'',bl:'Frases',tr:'Frases y verbos',reps:'10 frases · 3 min',lv:['Normal'],
   obj:'La frase da el contexto y el cerebro busca la palabra que falta. Es más fácil que nombrar en frío y da mucha seguridad.',
   como:['Lee la frase con entonación, alargando el final: “Para abrir la puerta uso la…”.','Espera. La respuesta está oculta para ti: toca “Ver respuesta” si la necesitas.','Valen sinónimos (despierto / levanto).'],
@@ -715,7 +729,7 @@ const RESUMEN = {
  nombrar:['Le enseñas una foto y le preguntas qué es. Si no le sale, le das pistas de menos a más.','Encontrar las palabras que se le atascan: es el ejercicio principal para su dificultad.'],
  rasgos:['Con una foto, habláis de cómo es, para qué sirve y dónde está antes de decir su nombre.','Activar todo lo que rodea a una palabra para que luego le salga con más facilidad.'],
  categorias:['Durante 1 minuto dice todas las palabras que pueda de un grupo (frutas, animales…). Tú las cuentas.','Agilidad para buscar palabras. El número sirve para ver si mejora semana a semana.'],
- frases:['Con la foto de una acción, la frase crece paso a paso: “come” → “el niño come” → “el niño come pan”.','Construir frases más largas, que es una de sus dificultades.'],
+ frases:['Con la foto de una persona haciendo algo, se le pregunta «¿Qué está haciendo?» y ella dice la acción.','Encontrar los verbos por sí misma: repetir frases le sale bien, pero decir la acción ella sola le cuesta.'],
  completar:['Lees una frase sin terminar (“para abrir la puerta uso la…”) y ella dice la palabra que falta.','Encontrar palabras con la ayuda del contexto. Le da seguridad porque suele acertar.'],
  leer:['Sale una palabra escrita (VACA) y varias fotos. Ella toca la foto que corresponde.','Entender lo que lee: lo que le costaba al relacionar la palabra “vaca” con su dibujo.'],
  escribir:['Con papel y rotulador grueso, copia o escribe el nombre de lo que sale en la foto.','Reforzar la forma de las palabras. Escribir a veces ayuda a decirlas.'],
@@ -791,7 +805,7 @@ function borrarPruebas(){if(!PRUEBAS)return;limpiarPruebas();toast('Datos de pru
 const A = k => DB.ajustes[k]?.v;
 function setA(k,v){DB.ajustes[k]={v,ts:Date.now()}; queue('ajustes',{clave:k,valor:v,ts:DB.ajustes[k].ts}); saveDB();}
 const perfil = () => ({...DEF_PERFIL,...A('perfil')});
-const nivelDe = id => (A('niveles')||{})[id]||0;
+const nivelDe = id => {const v=(A('niveles')||{})[id]||0;const e=typeof EXM!=='undefined'&&EXM[id];return e?Math.min(v,e.lv.length-1):v;};
 const uid = () => (crypto.randomUUID?crypto.randomUUID():'x'+Date.now()+Math.random().toString(16).slice(2));
 const hoyStr = (d=new Date()) => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 
@@ -833,6 +847,7 @@ function mezclarAjuste(clave,valor,ts){
   if(clave.startsWith('presencia:'))alCambiarPresencia(clave.slice(10),antes,valor);
   else if(clave.startsWith('ev:')&&!antes&&valor&&valor.by!==persona)alNuevoEvento(valor);
   else if(clave.startsWith('rxv:')&&!antes&&valor&&!window.__silencio&&valor.to===persona&&valor.by!==persona&&Date.now()-valor.ts<10*60000)emojiFlota(valor.e,valor.by+' ha reaccionado'+(valor.txt?' a «'+valor.txt+'»':''));
+  else if(clave.startsWith('nota:')&&!antes&&valor&&valor.by!==persona&&!window.__silencio&&Date.now()-valor.ts<10*60000){avisoTexto(valor.by+' ha dejado una '+(valor.tipo==='prop'?'propuesta':'anotación')+': '+valor.txt.slice(0,100));paintNav();}
   else if(clave.startsWith('msg:')){if(view==='equipo')setTimeout(()=>pintarChat(),0);
     if(!antes&&valor&&valor.by!==persona&&!window.__silencio&&!valor.del&&Date.now()-valor.ts<10*60000&&(view!=='equipo'||document.visibilityState!=='visible')){avisoTexto(valor.by+': '+valor.txt.slice(0,120));paintNav();}}
   return true;
@@ -1215,7 +1230,7 @@ function comprobarPersona(){
   const dia=localStorage.getItem('hablamos_persona_dia');
   if(!persona||(compartido()&&dia!==hoyStr()))pedirPersona(null,true);
 }
-setInterval(()=>{if(view==='run'&&run&&run.obj){const el=(Date.now()-run.t0)/1000,a=$('#extime'),b=$('#exfill');if(a)a.textContent=fmt(el)+' de '+fmt(run.obj)+(el>=run.obj?' · tiempo cumplido, termina esta':'');if(b)b.style.width=Math.min(100,100*el/run.obj)+'%';}},1000);
+setInterval(()=>{if(view==='run'&&run&&run.obj){const el=(Date.now()-run.t0)/1000,a=$('#extime'),b=$('#exfill');if(a)a.textContent=fmt(el)+' de '+fmt(run.obj)+(el>=run.obj?' · tiempo completado':'');if(el>=run.obj&&!run.tc&&!run.practica&&run.ex!=='conversacion'){run.tc=true;render();}if(b)b.style.width=Math.min(100,100*el/run.obj)+'%';}},1000);
 
 /* ---------------- Estadísticas y gamificación ---------------- */
 function stats(){
@@ -1290,9 +1305,9 @@ const NAV_LAT=[['pruebas','','Modo pruebas']];
 if(window.ICO_EQ)ICO.equipo=ICO_EQ;
 const NAV=[['inicio','','Inicio'],['equipo','','Equipo'],['semana','','Semana'],['ejercicios','','Catálogo'],['progreso','','Progreso'],['medicinas','','Medicinas'],['saber','','Saber más'],['ajustes','','Ajustes']];
 function paintNav(){
-  const on=v=>view===v||(view==='detalle'&&v==='ejercicios')||(view==='run'&&v==='ejercicios');
+  const on=v=>view===v||(view==='dia'&&v==='progreso')||(view==='detalle'&&v==='ejercicios')||(view==='run'&&v==='ejercicios');
   const ic=(v,i)=>ICO[v]?`<img class="nico" src="${ICO[v]}" alt="">`:i;
-  const nv=nuevosEv()+nuevosChat(), bd=v=>v==='equipo'&&nv?`<span class="navbadge">${nv}</span>`:'';
+  const nv=nuevosEv()+nuevosChat()+nuevasNotas(), bd=v=>v==='equipo'&&nv?`<span class="navbadge">${nv}</span>`:'';
   $('#sideNav').innerHTML=`<div class="brand">Hablamos</div>`+NAV.map(([v,i,t])=>`<button class="${on(v)?'on':''}" data-act="go" data-v="${v}">${ic(v,i)}<span style="flex:1">${v==='ejercicios'?'Catálogo de ejercicios':v==='semana'?'Plan semanal':v==='saber'?'Saber más sobre la afasia':t}</span>${bd(v)}</button>`).join('')+'<div style="border-top:1px solid #ffffff33;margin:10px 6px"></div>'+NAV_LAT.map(([v,i,t])=>`<button class="${on(v)?'on':''}" data-act="go" data-v="${v}">${ic(v,i)}${t}</button>`).join('');
   $('#bottomNav').innerHTML=NAV.map(([v,i,t])=>`<button class="${on(v)?'on':''}" data-act="go" data-v="${v}">${ic(v,i)}${bd(v)}${t}</button>`).join('');
 }
@@ -1307,6 +1322,7 @@ let ultimaVista='', latT=null;
 function render(){
   cerrarSesVieja();
   const clave=view+'|'+(run&&run.ex||'');if(clave!==ultimaVista){ultimaVista=clave;requestAnimationFrame(()=>window.scrollTo(0,0));clearTimeout(latT);latT=setTimeout(()=>latido(),800);}
+  try{revisarSesiones();}catch(e){}
   paintNav();
   const m=$('#main');
   const top=`<header class="top" id="topbar"></header>`;
@@ -1319,6 +1335,7 @@ function render(){
   else if(view==='run')m.innerHTML=top+vRun();
   else if(view==='fin')m.innerHTML=top+vFin();
   else if(view==='progreso')m.innerHTML=top+vProgreso();
+  else if(view==='dia')m.innerHTML=top+vDia(diaF);
   else if(view==='ajustes')m.innerHTML=top+vAjustes();
   else if(view==='pruebas')m.innerHTML=top+vPruebas();
   else if(view==='equipo')m.innerHTML=top+vEquipo();
@@ -1402,7 +1419,8 @@ function eventoHTML(e){
 function vEquipo(){
   const P=presencias(), quien=[...new Set([...(perfil().familiares||[]),...P.map(x=>x.n)])].filter(Boolean);
   const E=eventos(), nuevos=nuevosEv();
-  setTimeout(()=>{localStorage.setItem('hablamos_evvisto',String(Date.now()));pintarChat(true);paintNav();},60);
+  const notasHTML=notasEquipoHTML();
+  setTimeout(()=>{localStorage.setItem('hablamos_evvisto',String(Date.now()));localStorage.setItem('hablamos_notavisto',String(Date.now()));pintarChat(true);paintNav();},60);
   const conectados=quien.filter(n=>n===persona||(P.find(y=>y.n===n)||{}).online).length;
   return `<h1>Equipo</h1>
   ${!sb?'<div class="card"><p class="muted" style="margin:0">Sin conexión con Supabase no se puede ver quién está conectado.</p></div>':''}
@@ -1412,8 +1430,9 @@ function vEquipo(){
    <div class="chatmsgs" id="chatMsgs">${chatHTML()}</div>
    <div class="chatin"><textarea id="chatTxt" rows="1" placeholder="Escribe un mensaje…">${esc(chatBorrador)}</textarea><button class="btn chatsend" data-act="enviarMsg" aria-label="Enviar">Enviar</button></div></div>
   <details class="card actividad" ${nuevos?'open':''}><summary><h2 style="display:inline">Actividad y logros</h2> <span class="small muted">${E.length?E.length+' evento'+(E.length>1?'s':''):'sin eventos'}</span>${nuevos?` <span class="nuevo">${nuevos} nuevo${nuevos>1?'s':''}</span>`:''}</summary>
-   <p class="small muted">Aquí aparecen el inicio de la terapia, los logros, las subidas de nivel y los días completados. Al reaccionar, a quien hizo la terapia le aparece tu reacción en grande en la pantalla. Podéis borrar lo que ya hayáis visto.</p>
+   <p class="small muted">Aquí aparecen el inicio de la terapia, los logros, las subidas de nivel, los días completados y las sesiones que se quedaron sin hacer o incompletas. Al reaccionar, a quien hizo la terapia le aparece tu reacción en grande en la pantalla. Podéis borrar lo que ya hayáis visto.</p>
    ${E.length?`<div class="evs">${E.slice(0,40).map(eventoHTML).join('')}</div><button class="btn small ghost" style="margin-top:10px" data-act="evLimpiar">Borrar toda la actividad</button>`:'<p class="muted">Todavía no hay actividad.</p>'}</details>
+  ${notasHTML}
 `;
 }
 function familiaCard(){
@@ -1431,6 +1450,69 @@ function terapiaHTML(conBoton){const f=perfil().inicioTerapia;
   const d0=new Date(f+'T00:00'),h=new Date();h.setHours(0,0,0,0);const n=Math.round((h-d0)/864e5)+1, sem=Math.floor((n-1)/7)+1;
   return n<1?`<div class="terapia">La terapia empieza el <b>${fLarga(f,true)}</b></div>`
    :`<div class="terapia">Terapia iniciada el <b>${fLarga(f,true)}</b> · <b>día ${n}</b> · semana ${sem}</div>`;}
+/* ---------- Sesiones de mañana (hasta las 15:00) y tarde (hasta las 23:00) ---------- */
+let semOff=0, diaF=null, revT=0;
+const SESN={m:'mañana',t:'tarde'}, SESLIM={m:15,t:23};
+function estadoSes(f,b){const pl=planDe(new Date(f+'T12:00'));const lst=b==='m'?pl.man:pl.tar;const lim=new Date(f+'T'+String(SESLIM[b]).padStart(2,'0')+':00:00').getTime();
+  const Rd=DB.resultados.filter(r=>r.fecha===f&&lst.includes(r.ejercicio)&&(r.ts||0)<lim);
+  const hechos=new Set(Rd.filter(r=>!(r.det&&r.det.abandono)&&!(r.ejercicio==='conversacion'&&r.det&&r.det.incompleta)).map(r=>r.ejercicio));
+  const quien=[...new Set(Rd.map(r=>r.persona).filter(Boolean))];
+  const n=hechos.size,N=lst.length,cerrada=Date.now()>=lim,ini=perfil().inicioTerapia;
+  let est=!ini||f<ini?'antes':f>hoyStr()?'futuro':n>=N?'hecha':!cerrada?(n?'curso':'pend'):n?'inc':'no';
+  return {f,b,est,n,N,lst,falt:lst.filter(x=>!hechos.has(x)),quien,lim,asig:(A('turno:'+f+':'+b)||{}).q||''};}
+const ESTS={hecha:['s-hecha','Hecha'],inc:['s-inc','Incompleta'],no:['s-no','No hecha'],curso:['s-curso','En curso'],pend:['s-pend','Pendiente'],antes:['s-nada','–'],futuro:['s-nada','–']};
+function celSes(E){const [c,t]=ESTS[E.est];const fam=perfil().familiares||[];
+  let sub='';
+  if(E.est==='hecha')sub=E.quien.map(esc).join(', ');
+  else if(E.est==='inc')sub=`${E.n} de ${E.N} · ${E.quien.map(esc).join(', ')}`;
+  else if(E.est==='curso')sub=`${E.n} de ${E.N} · hasta las ${SESLIM[E.b]}:00`;
+  else if(E.est==='pend')sub=`hasta las ${SESLIM[E.b]}:00`;
+  else if(E.est==='no')sub=`<select class="selturno" data-turno="${E.f}:${E.b}" title="¿A quién le tocaba?"><option value="">¿A quién le tocaba?</option>${fam.map(n=>`<option value="${esc(n)}" ${E.asig===n?'selected':''}>Le tocaba a ${esc(n)}</option>`).join('')}</select>`;
+  return `<td class="cs ${c}"><b>${t}</b>${sub?`<div class="small">${sub}</div>`:''}</td>`;}
+function notas(){return Object.entries(DB.ajustes).filter(([k,x])=>k.startsWith('nota:')&&x&&x.v&&!x.v.del).map(([k,x])=>({id:k,...x.v})).sort((a,b)=>b.ts-a.ts);}
+const vistoNota=()=>Number(localStorage.getItem('hablamos_notavisto')||0);
+const nuevasNotas=()=>notas().filter(n=>n.ts>vistoNota()&&n.by!==persona).length;
+function calendarioSes(){
+  const lun=new Date();lun.setHours(12,0,0,0);lun.setDate(lun.getDate()-((lun.getDay()+6)%7)+7*semOff);
+  const dias=[...Array(7)].map((_,i)=>{const d=new Date(lun);d.setDate(d.getDate()+i);return hoyStr(d);});
+  const E=dias.map(f=>[estadoSes(f,'m'),estadoSes(f,'t')]);const all=E.flat();const cnt=k=>all.filter(x=>x.est===k).length;
+  const NN=notas();
+  const fin=new Date(lun);fin.setDate(fin.getDate()+6);
+  return `<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><div><h2 style="margin:0">Sesiones de la semana</h2><p class="small muted" style="margin:2px 0 0">${lun.toLocaleDateString('es-ES',{day:'numeric',month:'long'})} – ${fin.toLocaleDateString('es-ES',{day:'numeric',month:'long'})}</p></div>
+   <div class="row" style="gap:6px"><button class="btn small sec" data-act="semNav" data-v="-1">‹ Anterior</button>${semOff<0?`<button class="btn small sec" data-act="semNav" data-v="1">Siguiente ›</button>`:''}</div></div>
+   <div class="semres"><span class="s-hecha">${cnt('hecha')} hechas</span><span class="s-inc">${cnt('inc')} incompletas</span><span class="s-no">${cnt('no')} sin hacer</span></div>
+   <div class="scroll"><table class="calses"><tr><th>Día</th><th>Mañana <span class="small muted">(hasta 15:00)</span></th><th>Tarde <span class="small muted">(hasta 23:00)</span></th><th></th></tr>
+   ${dias.map((f,i)=>{const n=NN.filter(x=>x.f===f).length;const fut=E[i][0].est==='futuro'||E[i][0].est==='antes';
+     return `<tr class="${f===hoyStr()?'hoy':''}"><td class="cdia">${new Date(f+'T12:00').toLocaleDateString('es-ES',{weekday:'short',day:'numeric'})}${f===hoyStr()?'<div class="small">hoy</div>':''}</td>${celSes(E[i][0])}${celSes(E[i][1])}<td>${fut?'':`<button class="btn small ghost" data-act="verDia" data-f="${f}">Ver y anotar${n?` <span class="nbadge">${n}</span>`:''}</button>`}</td></tr>`;}).join('')}
+   </table></div>
+   <p class="small muted" style="margin-bottom:0">Verde: sesión hecha · Amarillo: incompleta · Rojo: no se hizo. La app lo marca sola: la sesión de mañana cuenta hasta las 15:00 y la de tarde hasta las 23:00. Quién la hizo se rellena solo; si no se hizo, podéis indicar a quién le tocaba.</p></div>`;}
+function revisarSesiones(){if(PRUEBAS)return;if(sb&&!window.__pullHecho)return;if(Date.now()-revT<30000)return;revT=Date.now();
+  const ini=perfil().inicioTerapia;if(!ini)return;const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-14);
+  for(let i=0;i<=14;i++){const f=hoyStr(d);d.setDate(d.getDate()+1);if(f<ini)continue;
+    ['m','t'].forEach(b=>{const E=estadoSes(f,b),id='ev:ses_'+f+'_'+b,ya=A(id);
+      if(E.est==='no'||E.est==='inc'){const txt='Sesión de '+SESN[b]+' '+(E.est==='no'?'sin hacer':'incompleta');
+        const sub=fLarga(f)+(E.est==='inc'?' · '+E.n+' de '+E.N+' ejercicios · '+E.quien.join(', '):E.asig?' · le tocaba a '+E.asig:'');
+        if(!ya||(!ya.del&&(ya.txt!==txt||ya.sub!==sub)))setA(id,{tipo:'ses',txt,sub,by:'App',ts:ya&&ya.ts||E.lim,est:E.est});}
+      else if(E.est==='hecha'&&ya&&!ya.del)setA(id,{...ya,del:true});});}}
+function vDia(f){
+  const NN=notas().filter(n=>n.f===f);
+  const notaForm=(b,ex)=>{const k=b+'_'+(ex||'gen');return `<div class="ntform"><select id="ntt_${k}"><option value="obs">Observación</option><option value="prop">Propuesta de mejora</option></select><textarea id="nt_${k}" rows="2" placeholder="${ex?'Cómo fue, qué le costó, qué cambiarías…':'Algo sobre la sesión en general…'}"></textarea><button class="btn small" data-act="notaAdd" data-f="${f}" data-b="${b}" data-ex="${ex||''}">Guardar</button></div>`;};
+  const listaN=(b,ex)=>NN.filter(n=>n.b===b&&(n.ex||'')===(ex||'')).sort((a,c)=>a.ts-c.ts).map(n=>`<div class="nota ${n.tipo==='prop'?'prop':''}"><span class="ntip">${n.tipo==='prop'?'Propuesta de mejora':'Observación'}</span> ${esc(n.txt)}<div class="small muted">${esc(n.by)} · ${haceTxt(n.ts)}${n.by===persona?` · <button class="lnk" data-act="notaDel" data-id="${n.id}">borrar</button>`:''}</div></div>`).join('');
+  const bloque=b=>{const E=estadoSes(f,b);const [c,t]=ESTS[E.est];
+    const R=DB.resultados.filter(r=>r.fecha===f);
+    return `<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Sesión de ${SESN[b]} <span class="small muted">(hasta las ${SESLIM[b]}:00)</span></h2><span class="chip ${c}">${t}${E.quien.length?' · '+E.quien.map(esc).join(', '):E.asig?' · le tocaba a '+esc(E.asig):''}</span></div>
+     ${E.lst.map(ex=>{const rs=R.filter(r=>r.ejercicio===ex);
+       const res=rs.length?rs.map(r=>{const p=pctR(r);const tarde=(r.ts||0)>=E.lim;return `<span class="small">${p!=null?'<b>'+p+'%</b>':''} con ${esc(r.persona)} a las ${new Date(r.ts).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}${r.det&&r.det.abandono?' · abandono':''}${tarde?' · <span style="color:var(--ko)">fuera de hora</span>':''}</span>`;}).join('<br>'):'<span class="small" style="color:var(--ko)">No se hizo</span>';
+       return `<div class="diaex"><div class="row" style="justify-content:space-between;align-items:baseline"><b>${esc(EXM[ex].n)}</b><span>${res}</span></div>${listaN(b,ex)}${notaForm(b,ex)}</div>`;}).join('')}
+     <div class="diaex"><b>La sesión en general</b>${listaN(b,'')}${notaForm(b,'')}</div></div>`;};
+  return `<button class="btn ghost small" data-act="go" data-v="progreso">← Progreso</button>
+  <h1 style="margin-top:12px">${(t=>t[0].toUpperCase()+t.slice(1))(fLarga(f,true))}</h1>
+  <div class="card" style="background:#eef3fb;border:1.5px solid #b9cbe8"><b>Anotaciones del equipo</b><p class="small" style="margin:4px 0 0">Apuntad aquí lo que haya que tener en cuenta de cada ejercicio: cómo estaba, qué le costó, qué ayudas le sirvieron. También sirve para <b>proponer mejoras</b>: si un ejercicio ya no le sirve, se le queda fácil o difícil, o creéis que habría que cambiarlo, dejadlo como «Propuesta de mejora». Todo el equipo lo ve en <b>Equipo → Anotaciones y propuestas</b>.</p></div>
+  ${bloque('m')}${bloque('t')}`;}
+function notasEquipoHTML(){const NN=notas(),nv=nuevasNotas();
+  return `<details class="card actividad" ${nv?'open':''}><summary><h2 style="display:inline">Anotaciones y propuestas</h2> <span class="small muted">${NN.length?NN.length+' anotaci'+(NN.length>1?'ones':'ón'):'ninguna'}</span>${nv?` <span class="nuevo">${nv} nueva${nv>1?'s':''}</span>`:''}</summary>
+   <p class="small muted">Lo que el equipo apunta en cada sesión (Progreso → Sesiones de la semana → Ver y anotar): observaciones a tener en cuenta y propuestas para mejorar o cambiar ejercicios.</p>
+   ${NN.length?NN.slice(0,50).map(n=>`<div class="nota ${n.tipo==='prop'?'prop':''}"><span class="ntip">${n.tipo==='prop'?'Propuesta de mejora':'Observación'}</span> <b>${n.ex?esc(EXM[n.ex]?.n||n.ex):'Sesión en general'}</b> · sesión de ${SESN[n.b]||''} del ${fLarga(n.f)}<div style="margin:4px 0">${esc(n.txt)}</div><div class="small muted">${esc(n.by)} · ${haceTxt(n.ts)} · <button class="lnk" data-act="verDia" data-f="${n.f}">ver el día</button></div></div>`).join(''):'<p class="muted">Todavía no hay anotaciones.</p>'}</details>`;}
 /* ---------- Estado de cada día (para ver saltos) ---------- */
 function estadoDia(f){const pl=planDe(new Date(f+'T12:00'));const R=DB.resultados.filter(r=>r.fecha===f);
   const vale=r=>!(r.det&&r.det.abandono)&&!(r.ejercicio==='conversacion'&&r.det&&r.det.incompleta);
@@ -1522,7 +1604,7 @@ function vInicio(){
   ${logrosHTML(st)}`;
 }
 const PRIO={nombrar:['Muy alta','Su dificultad principal: encontrar palabras. Lo más eficaz es practicarlo a diario, con pistas de menos a más.'],
- frases:['Muy alta','Le cuesta construir frases largas: se trabaja casi a diario.'],
+ frases:['Muy alta','Le cuesta decir qué está haciendo alguien: encontrar el verbo por sí misma.'],
  rasgos:['Alta','El análisis de rasgos tiene buena evidencia y su efecto se extiende a palabras no practicadas.'],
  leer:['Alta','Comprensión lectora, otra de sus dificultades.'],
  senalar:['Alta','Comprensión al oído: necesita 4–5 días por semana para mejorar.'],
@@ -1673,7 +1755,7 @@ const EDIT={series:[['series','Frases para que las complete','par',['Principio (
  ordenes:[['ord1','Órdenes sencillas (nivel 1)','txt',['Nueva orden']],['ord2','Órdenes de dos pasos (nivel 2)','txt',['Nueva orden de dos pasos']],['sino','Preguntas de sí o no','sino',['Nueva pregunta']]],
  completar:[['completar','Frases para completar','par',['Frase incompleta','Respuesta']]],
  categorias:[['categorias','Categorías','txt',['Nueva categoría']]],
- frases:[['frases','Fotos y frases','frase',['Verbo (come)','Frase corta (El niño come)','Frase larga (El niño come pan)']]],
+ frases:[['frases','Fotos de acciones','frase',['Acción (cocina)','Respuesta corta (La mujer cocina)','Respuesta larga (La mujer cocina una tortilla)']]],
  conversacion:[['conv','Fotos y sus preguntas','conv',['Título de la foto (ej.: Comida en el pueblo)']]]};
 let edAbierto=null;
 function editorHTML(id){
@@ -1780,7 +1862,9 @@ function vRun(){
   const hechas=run.res.filter(Boolean).length;
   const dots=run.obj&&run.ex!=='conversacion'?`<div class="exbar"><div class="exfill" id="exfill" style="width:${Math.min(100,100*(Date.now()-run.t0)/1000/run.obj)}%"></div></div><div class="small muted exinfo"><span id="extime">${fmt((Date.now()-run.t0)/1000)} de ${fmt(run.obj)}</span> · ${hechas} hecha${hechas===1?'':'s'}${run.repaso?' · <b style="color:var(--hint)">Repaso de las que costaron</b>':''}</div>`
     :run.ex==='conversacion'?'':`<div class="dots">${run.trials.map((_,i)=>`<i class="${run.res[i]||''} ${i===run.i?'cur':''}"></i>`).join('')}</div>`;
-  const head=(run.practica?`<div class="practica-bar"><b>Práctica</b> · no se guarda nada</div>`:'')+`<div class="counter"><div><b>${e.n}</b><div class="small muted">Nivel: ${esc(e.lv[run.lv])}${run.obj?'':' · '+(run.i+1)+' de '+N}</div></div><div class="row" style="gap:6px"><button class="btn small cansada" data-act="cansada">Ya no puede más</button><button class="btn ghost small" data-act="salirRun">Salir</button></div></div>${dots}<div style="height:12px"></div>`;
+  const tcum=run.obj&&!run.practica&&run.ex!=='conversacion'&&(Date.now()-run.t0)/1000>=run.obj;
+  const sigN=tcum?siguientePend(run.ex,true):null;
+  const head=(run.practica?`<div class="practica-bar"><b>Práctica</b> · no se guarda nada</div>`:'')+(tcum?`<div class="tcumplido"><div><b>Tiempo completado</b><span>Termina la que estáis haciendo o pasa ya ${sigN?'al siguiente':'a terminar la sesión'}.</span></div><button class="btn" data-act="sigEj">${sigN?'Ir al siguiente ejercicio →':'Terminar la sesión →'}</button></div>`:'')+`<div class="counter"><div><b>${e.n}</b><div class="small muted">Nivel: ${esc(e.lv[run.lv])}${run.obj?'':' · '+(run.i+1)+' de '+N}</div></div><div class="row" style="gap:6px"><button class="btn small cansada" data-act="cansada">Ya no puede más</button><button class="btn ghost small" data-act="salirRun">Salir</button></div></div>${dots}<div style="height:12px"></div>`;
   let body='';
   if(t.k==='series'){
     body=famBox(`Lee despacio el principio y espera a que siga. Respuesta: <i>${esc(t.fin)}</i>`)+`<div class="stage"><div class="sent">${esc(t.ini)}</div></div>`+scoreBtns();
@@ -1823,10 +1907,9 @@ function vRun(){
       ${t.t0!==null?`<button class="btn big" data-act="catPlus" style="max-width:340px;min-height:110px;font-size:2rem">+1</button>`:''}
       ${t.left<=0?`<button class="btn big" data-act="catFin" style="max-width:340px">Guardar ${t.n} palabras →</button>`:''}</div>`;
   }else if(t.k==='frase'){
-    const steps=[t.a.v,t.a.s1,t.a.s2];
-    body=famBox(run.lv===0?'Di tú cada paso y que ella lo repita. Pulsa “Siguiente paso” para alargar.':'Pregunta “¿Qué hace?” y deja que construya la frase. Usa los pasos como ayuda.')+
-     `<div class="stage"><div class="pic">${picHTML(t.a.id,t.a.e)}</div><div class="steps3">${steps.slice(0,t.paso+1).map((s,i)=>`<div class="step3 ${i===t.paso?'on':''}">${i+1}. ${esc(s)}</div>`).join('')}</div>
-      ${t.paso<2?`<button class="btn sec" data-act="paso">+ Siguiente paso</button>`:''}</div>`+scoreBtns();
+    body=famBox('Señala la foto y pregunta: <b>«¿Qué está haciendo?»</b> Espera 5–10 segundos. Si no le sale, ayúdala: haz el gesto, dile la primera sílaba o dale a elegir entre dos («¿come o cocina?»).')+
+     `<div class="stage"><div class="pic">${picHTML(t.a.id,t.a.e)}</div><div class="hidden-ans">Respuesta: ${esc(t.a.v)} · ${esc(t.a.s1)}</div></div>
+      <div class="score" style="grid-template-columns:1fr 1fr"><button class="s-ok" data-act="mark" data-r="ok"><span style="font-size:1.6rem">✓</span>Sin ayuda</button><button class="s-hint" data-act="mark" data-r="pista"><span style="font-size:1.6rem">?</span>Con ayuda</button></div>`;
   }else if(t.k==='comp'){
     body=famBox('Lee la frase alargando el final y espera.')+`<div class="stage"><div class="sent">${esc(t.q)}</div>${t.ver?`<div class="hidden-ans">Respuesta: ${esc(t.a)}</div>`:`<button class="btn ghost small" data-act="ver">Ver respuesta</button>`}</div>`+scoreBtns();
   }else if(t.k==='esc'){
@@ -1907,7 +1990,7 @@ function vFin(){
      <div class="grid g2"><button class="btn big sec" data-act="practicar" data-id="${r.ejercicio}">Probar otra vez</button><button class="btn big" data-act="go" data-v="ejercicios">Volver al catálogo</button></div>`;}
   const pts=r.ok*10+r.pista*5+5;
   let big = r.ejercicio==='categorias'?`<div class="tally">${r.extra}</div><div>palabras</div>`:r.ejercicio==='conversacion'?`<div class="tally">${Math.round(r.extra/60)}</div><div>minutos de charla</div>`:`<div class="tally">${p}%</div>`;
-  return `<div class="stage" style="min-height:0"><div style="font-size:3.5rem">${p===null||p>=80?'':p>=60?'':''}</div><h1>${e.n}</h1>${big}
+  return `${sesTerminadaHTML(r.ejercicio)}<div class="stage" style="min-height:0"><div style="font-size:3.5rem">${p===null||p>=80?'':p>=60?'':''}</div><h1>${e.n}</h1>${big}
    ${r.total?`<div class="row" style="justify-content:center;font-size:1.2rem"><span>✓ ${r.ok}</span><span>${r.pista}</span><span>✕ ${r.fallo}</span></div>`:''}
    <div class="tag" style="font-size:1rem">+${pts} puntos · con ${esc(r.persona)} · ${fmt(r.segundos)}</div></div>
    <div style="height:14px"></div>${metaFin(r.ejercicio)}${sugerencia()}
@@ -1922,7 +2005,12 @@ function metaFin(id){
    <p class="small" style="margin:8px 0">${falta?`Faltan <b>${falta} min</b> para la meta de hoy.`:`<b>Meta de hoy cumplida.</b> Si está a gusto, unos minutos más suman.`}</p>
    <div class="row">${[5,10].map(x=>`<button class="btn small sec" data-act="extraMin" data-id="${id}" data-m="${x}">+${x} min de este ejercicio${falta?'':' (+'+Math.round(100*x/m)+'%)'}</button>`).join('')}</div></div>`;
 }
-function sigPlan(id){const p=planDe(new Date());const lst=[...p.man,...p.tar];const i=lst.indexOf(id);const nx=lst.slice(i+1).find(x=>!hechoHoy(x))||lst.find(x=>!hechoHoy(x));
+function bloqueDe(id,f){const p=planDe(f?new Date(f+'T12:00'):new Date());return p.man.includes(id)?'m':p.tar.includes(id)?'t':null;}
+function siguientePend(id,excluir){const p=planDe(new Date()),b=bloqueDe(id);const mismo=b==='m'?p.man:b==='t'?p.tar:[...p.man,...p.tar];
+  return mismo.find(x=>x!==(excluir?id:null)&&!hechoHoy(x))||null;}
+function sesTerminadaHTML(id){const b=bloqueDe(id);if(!b)return '';const p=planDe(new Date()),l=b==='m'?p.man:p.tar;if(!l.every(x=>hechoHoy(x)))return '';
+  return `<div class="sesfin"><div class="sfbig">¡Sesión de ${b==='m'?'mañana':'tarde'} terminada!</div><p>Se han hecho todos los ejercicios de la sesión de ${b==='m'?'mañana':'tarde'}. ¡Muy bien, ${esc(perfil().nombre)}!</p>${b==='m'&&p.tar.some(x=>!hechoHoy(x))?'<p class="small" style="margin:0">La sesión de tarde se puede hacer hasta las 23:00.</p>':''}</div>`;}
+function sigPlan(id){const p=planDe(new Date());const lst=[...p.man,...p.tar];const i=lst.indexOf(id);const nx=siguientePend(id)||lst.slice(i+1).find(x=>!hechoHoy(x))||lst.find(x=>!hechoHoy(x));
   return nx?`<button class="btn big" data-act="start" data-id="${nx}">→ Siguiente: ${EXM[nx].n}</button>`:`<button class="btn big" data-act="terminar">Terminar sesión</button>`;}
 
 /* ---------------- Progreso ---------------- */
@@ -2014,15 +2102,15 @@ function grafProg(G,M){
   return `${tg}<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="${M.nom}">${s}</svg>${leg}<p class="small muted" style="margin:4px 0 0">Toca un punto para ver el detalle.</p>`;
 }
 function pctComun(a,b){const ids=Object.keys(a.ex).filter(id=>a.ex[id].total&&b.ex[id]&&b.ex[id].total);if(!ids.length)return null;
-  const p=g=>{let ok=0,pi=0,t=0;ids.forEach(id=>{ok+=g.ex[id].ok;pi+=g.ex[id].pista;t+=g.ex[id].total;});return 100*(ok+0.5*pi)/t;};
+  const pe=(g,id)=>100*(g.ex[id].ok+0.5*g.ex[id].pista)/g.ex[id].total;const media=ids.reduce((s,id)=>s+pe(b,id)-pe(a,id),0)/ids.length;
   const todos=new Set([...Object.keys(a.ex).filter(id=>a.ex[id].total),...Object.keys(b.ex).filter(id=>b.ex[id].total)]);
-  return {d:Math.round((p(b)-p(a))*10)/10,n:ids.length,tot:todos.size};}
+  return {d:Math.round(media*10)/10,n:ids.length,tot:todos.size};}
 function cambioCel(G,i,M){
   const g=G[i],prev=G.slice(0,i).reverse().find(x=>!x.vacio&&M.v(x)!=null);
   if(g.vacio||M.v(g)==null||!prev)return '<td class="c0">–</td>';
   if(progF.ex!=='todos'){const d=Math.round((M.v(g)-M.v(prev))*10)/10;return `<td class="${d>0?'up':d<0?'down':''}">${d>0?'▲ +':d<0?'▼ ':'= '}${d}</td>`;}
   const c=pctComun(prev,g);if(!c)return '<td class="c0 small" title="No hay ejercicios en común con la columna anterior">no comparable</td>';
-  const nota=c.n<c.tot?`<div class="small muted">en ${c.n} ejercicio${c.n>1?'s':''} común${c.n>1?'es':''}</div>`:'';
+  const nota=`<div class="small muted">media de ${c.n} ejercicio${c.n>1?'s':''}${c.n<c.tot?' en común':''}</div>`;
   return `<td class="${c.d>0?'up':c.d<0?'down':''}" title="Comparado solo con los ejercicios hechos en las dos columnas">${c.d>0?'▲ +':c.d<0?'▼ ':'= '}${c.d}${nota}</td>`;}
 function estCel(g){if(!g.est)return '<td class="c0">–</td>';const E=g.est;
   if(E.vacio)return `<td class="cko small" title="No se practicó">Sin práctica</td>`;
@@ -2030,20 +2118,23 @@ function estCel(g){if(!g.est)return '<td class="c0">–</td>';const E=g.est;
 function tablaProg(G,M){
   if(!G.length)return '<p class="muted">Todavía no hay datos con estos filtros.</p>';
   const exs=EX.map(e=>e.id).filter(id=>G.some(g=>g.ex[id]));
-  const cel=(e,id)=>{if(!e)return '<td class="c0">–</td>';
+  const pE=e=>e&&e.total?Math.round(100*(e.ok+0.5*e.pista)/e.total):null;
+  const flecha=(G2,i,id)=>{const p=pE(G2[i].ex[id]);if(p==null)return '';const pr=G2.slice(0,i).reverse().find(x=>pE(x.ex[id])!=null);if(!pr)return '';const d=p-pE(pr.ex[id]);return `<div class="fl ${d>0?'up':d<0?'down':''}">${d>0?'▲ +'+d:d<0?'▼ '+d:'='}</div>`;};
+  const cel=(e,id,fl='')=>{if(!e)return '<td class="c0">–</td>';
     if(id==='categorias'){const v=Math.round(10*e.pal/e.n)/10;return `<td>${v} pal.</td>`;}
     if(id==='conversacion')return `<td>${Math.round(e.pal/60)} min</td>`;
-    if(!e.total)return '<td class="c0">–</td>';const p=Math.round(100*(e.ok+0.5*e.pista)/e.total);return `<td class="${p>=80?'cok':p>=60?'cmid':'cko'}">${p}%</td>`;};
+    if(!e.total)return '<td class="c0">–</td>';const p=Math.round(100*(e.ok+0.5*e.pista)/e.total);return `<td class="${p>=80?'cok':p>=60?'cmid':'cko'}">${p}%${fl}</td>`;};
   const vals=G.map(g=>M.v(g));
   return `<div class="scroll"><table class="cmp"><tr><th>Ejercicio</th>${G.map(g=>`<th class="${g.vacio?'thvacio':g.est&&!g.est.completo?'thinc':''}" title="${[...g.per].map(esc).join(', ')}">${esc(g.lab)}</th>`).join('')}</tr>
    <tr class="tot"><td><b>${M.nom}</b></td>${vals.map(v=>`<td><b>${v==null?'–':v+M.uni}</b></td>`).join('')}</tr>
-   <tr><td>Cambio <span class="small muted">(mismos ejercicios)</span></td>${G.map((g,i)=>cambioCel(G,i,M)).join('')}</tr>
+   <tr><td>Cambio <span class="small muted">(frente a la columna anterior)</span></td>${G.map((g,i)=>cambioCel(G,i,M)).join('')}</tr>
    <tr><td>Con quién</td>${G.map(g=>`<td class="small">${g.vacio?'<span class="c0">nadie</span>':[...g.per].map(esc).join(', ')}</td>`).join('')}</tr>
    <tr class="minrow"><td>Minutos practicados</td>${G.map(g=>{const mn=Math.round(g.seg/60),meta=progF.grp==='dia'?minDia():null;return `<td><b>${mn}</b>${meta?` <span class="small muted">/ ${meta}</span><div class="mini"><i style="width:${Math.min(100,100*mn/meta)}%"></i></div>`:''}</td>`;}).join('')}</tr>
    ${(progF.grp==='dia'||progF.grp==='sesion')&&progF.ex==='todos'?`<tr><td>Plan del día</td>${G.map(estCel).join('')}</tr>`:''}
+   ${progF.grp==='dia'||progF.grp==='sesion'?`<tr><td>Sesiones y anotaciones</td>${G.map(g=>{const n=notas().filter(x=>x.f===g.f).length;return `<td><button class="btn small ghost" data-act="verDia" data-f="${g.f}">Abrir${n?` <span class="nbadge">${n}</span>`:''}</button></td>`;}).join('')}</tr>`:''}
    <tr><td>Abandonos por saturación</td>${G.map(g=>`<td class="${g.ab?'cko':'c0'}">${g.ab?''+g.ab:'–'}</td>`).join('')}</tr>
-   ${progF.ex==='todos'?exs.map(id=>`<tr><td>${EXM[id].n}</td>${G.map(g=>cel(g.ex[id],id)).join('')}</tr>`).join(''):''}
-  </table></div><p class="small muted">Verde: 80% o más · Amarillo: 60–79% · Rojo: menos del 60%. El cambio se calcula solo con los ejercicios hechos en las dos columnas, para que una sesión incompleta no parezca una mejora. Las columnas en rojo son días incompletos o sin práctica.</p>`;
+   ${progF.ex==='todos'?exs.map(id=>`<tr><td>${EXM[id].n}</td>${G.map((g,i)=>cel(g.ex[id],id,flecha(G,i,id))).join('')}</tr>`).join(''):''}
+  </table></div><p class="small muted">Verde: 80% o más · Amarillo: 60–79% · Rojo: menos del 60%. El cambio compara cada columna con la anterior: es la media de lo que sube o baja cada ejercicio hecho en las dos (cada ejercicio cuenta igual, haya tenido más o menos intentos). Las flechas de cada casilla son la diferencia de ese ejercicio con la vez anterior. Las columnas en rojo son días incompletos o sin práctica.</p>`;
 }
 function vProgreso(){
   const F=progF, fam=perfil().familiares, M=metricaInfo(), G=gruposProg();
@@ -2056,6 +2147,7 @@ function vProgreso(){
   const hist=[...DB.resultados].reverse().slice(0,60);
   const grpNom={sesion:'sesiones',dia:'días',semana:'semanas',mes:'meses'}[F.grp];
   return `<h1>Progreso</h1>${terapiaHTML()}
+  ${calendarioSes()}
   <div class="card">
    <div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2 style="margin-bottom:2px">${M.nom}</h2><p class="small muted" style="margin:0">${M.max===100?'Aciertos más la mitad de las respuestas con pista, sobre el total.':''} ${F.ex==='todos'?'Todos los ejercicios':EXM[F.ex].n} · ${F.per==='todos'?'toda la familia':esc(F.per)} · ${F.n>0?'últimas '+F.n:'todas las'} ${grpNom}</p></div>
     <div class="segs">${opt('vista','tabla','Tabla',F.vista)}${opt('vista','grafica','Gráfica',F.vista)}</div></div>
@@ -2391,6 +2483,12 @@ const ACT={
  edAddQ:d=>{const i=+d.i,q=(($('#ed_q_'+i)||{}).value||'').trim();if(!q)return;const L=cont('conv').map(x=>({...x,q:[...x.q]}));L[i].q.push(q);window.__edK='conv';setCont('conv',L);render();},
  edDelQ:d=>{const i=+d.i,L=cont('conv').map(x=>({...x,q:[...x.q]}));L[i].q.splice(+d.j,1);window.__edK='conv';setCont('conv',L);render();},
  extraMin:d=>startEx(d.id,false,Number(d.m)),
+ sigEj:()=>{if(!run)return;const id=run.ex;guardarRun();const nx=siguientePend(id);if(nx)startEx(nx);else{view='fin';render();}},
+ verDia:d=>{diaF=d.f;view='dia';render();},
+ semNav:d=>{semOff=Math.min(0,semOff+Number(d.v));render();},
+ notaAdd:d=>{if(!persona){pedirPersona(()=>ACT.notaAdd(d));return;}const k=d.b+'_'+(d.ex||'gen'),ta=$('#nt_'+k),tp=$('#ntt_'+k);const txt=(ta&&ta.value||'').trim();if(!txt){toast('Escribe la anotación');return;}
+   setA('nota:'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),{f:d.f,b:d.b,ex:d.ex||'',tipo:tp?tp.value:'obs',txt,by:persona,ts:Date.now()});toast('Anotación guardada');render();},
+ notaDel:d=>preguntar('¿Borrar esta anotación?','Se borra para todo el equipo.',[['Sí, borrar',()=>{setA(d.id,{...A(d.id),del:true});render();}],['Cancelar',null,'ghost']]),
  setMetaH:d=>{setA('perfil',{...perfil(),metaHoras:Number(d.v)});window.__metaOpen=true;render();},
  irEditor:()=>{window.__edOpen=true;render();setTimeout(()=>{const el=document.getElementById('editorCard');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});},60);},
  setMinDia:d=>{setA('perfil',{...perfil(),minDia:Number(d.v)});window.__metaOpen=true;render();},
@@ -2411,7 +2509,7 @@ const ACT={
 document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t)return;const f=ACT[t.dataset.act];if(f)f(t.dataset,t);});
 document.addEventListener('keydown',e=>{if(e.target.id==='chatTxt'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();enviarMsg();}});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='chatTxt'){chatBorrador=t.value;t.style.height='auto';t.style.height=Math.min(140,t.scrollHeight)+'px';return;}if(t.dataset&&t.dataset.ff){FF[t.dataset.ff]=t.value;pintarFotos();return;}if(t.dataset&&t.dataset.pd&&PD){PD[t.dataset.pd][Number(t.dataset.i)][t.dataset.c]=t.value;}});
-document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.rr&&PD){PD[t.dataset.pd][Number(t.dataset.i)][t.dataset.c]=t.value;render();}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.turno){const [f,b]=t.dataset.turno.split(':');setA('turno:'+f+':'+b,{q:t.value,by:persona||'',ts:Date.now()});revT=0;render();return;}if(t.dataset&&t.dataset.rr&&PD){PD[t.dataset.pd][Number(t.dataset.i)][t.dataset.c]=t.value;render();}});
 document.addEventListener('change',async e=>{
   if(e.target.dataset&&e.target.dataset.rgdia){RGD=e.target.value;RGsel=new Set();pintarRegDia();return;}
   if(e.target.dataset&&e.target.dataset.rgsel){const id=e.target.dataset.rgsel;e.target.checked?RGsel.add(id):RGsel.delete(id);pintarRegDia();return;}
@@ -2443,7 +2541,7 @@ function tiempoReal(){
 /* App instalable (icono en el móvil, la tablet o el PC) */
 let instalarEvt=null;
 const esApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-const APP_VERSION='v39';
+const APP_VERSION='v40';
 if('serviceWorker' in navigator&&location.protocol==='https:'){
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
     const buscar=()=>reg.update().catch(()=>{});
