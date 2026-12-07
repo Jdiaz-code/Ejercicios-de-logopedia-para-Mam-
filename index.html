@@ -338,6 +338,10 @@ nav.bottom{display:none}
 .fam{box-shadow:0 2px 10px rgba(52,85,122,.08)}
 .tcumplido{box-shadow:0 6px 18px rgba(31,107,74,.15)}
 .bigtimer,.tally{text-shadow:0 2px 0 #fff,0 6px 18px rgba(30,45,38,.12)}
+.spoil{filter:blur(7px);cursor:pointer;transition:filter .2s;user-select:none}.spoil.on{filter:none}
+.verresp{margin-top:4px}
+.flashresp{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);background:#1f2a26;color:#fff;padding:16px 26px;border-radius:18px;font-size:1.6rem;font-weight:800;z-index:80;box-shadow:0 16px 40px rgba(0,0,0,.3);text-align:center;animation:frin .25s ease;pointer-events:none}.flashresp span{display:block;font-size:.8rem;font-weight:700;opacity:.7;text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+@keyframes frin{from{opacity:0;transform:translate(-50%,-40%)}to{opacity:1;transform:translate(-50%,-50%)}}
 </style>
 </head>
 <body>
@@ -1905,11 +1909,11 @@ function vRun(){
   const head=(run.practica?`<div class="practica-bar"><b>Práctica</b> · no se guarda nada</div>`:'')+(tcum?`<div class="tcumplido"><div><b>Tiempo completado</b><span>Termina la que estáis haciendo o pasa ya ${sigN?'al siguiente':'a terminar la sesión'}.</span></div><button class="btn" data-act="sigEj">${sigN?'Ir al siguiente ejercicio →':'Terminar la sesión →'}</button></div>`:'')+`<div class="counter"><div><b>${e.n}</b><div class="small muted">Nivel: ${esc(e.lv[run.lv])}${run.obj?'':' · '+(run.i+1)+' de '+N}</div></div><div class="row" style="gap:6px"><button class="btn small cansada" data-act="cansada">Ya no puede más</button><button class="btn ghost small" data-act="salirRun">Salir</button></div></div>${dots}<div style="height:12px"></div>`;
   let body='';
   if(t.k==='series'){
-    body=famBox(`Lee despacio el principio y espera a que siga. Respuesta: <i>${esc(t.fin)}</i>`)+`<div class="stage"><div class="sent">${esc(t.ini)}</div></div>`+scoreBtns();
+    body=famBox(`Lee despacio el principio y espera a que siga.`)+`<div class="stage"><div class="sent">${esc(t.ini)}</div>${resp(t.fin)}</div>`+scoreBtns();
   }else if(t.k==='choice'){
     const lee=run.ex==='leer';
     const fam= lee?(run.lv===0?`Señala la tarjeta y léela en voz alta: <b>“${esc(t.t.w.toUpperCase())}”</b>. Luego: “¿Cuál es?”`:`Señala la tarjeta y di solo: <b>“¿Cuál es?”</b> (no la leas tú).`)
-      :`Di en voz alta: <b>“¿Dónde ${dondeEsta(t.t.w)}?”</b> Sin señalar.`;
+      :`Di en voz alta: <b>“¿Dónde ${spoil(dondeEsta(t.t.w))}?”</b> Sin señalar. <span class="small muted">(Toca el texto borroso para verlo.)</span>`;
     body=famBox(fam+` <span class="small muted">Si toca la buena a la primera, se marca solo.</span>`)+
      `<div class="stage">${lee?`<div class="word" style="background:#fff;border:3px solid var(--ink);border-radius:16px;padding:10px 26px">${esc(t.t.w.toUpperCase())}</div>`:''}
       <div class="choices n${t.ops.length}">${t.ops.map(o=>`<button class="choice" data-act="pick" data-id="${o.id}" id="ch_${o.id}">${picHTML(o.id,o.e)}</button>`).join('')}</div></div>`+
@@ -1917,7 +1921,7 @@ function vRun(){
   }else if(t.k==='orden'){
     body=famBox('Lee la orden una vez, clara, sin hacer gestos.')+`<div class="stage"><div class="sent">“${esc(t.txt)}”</div></div>`+scoreBtns();
   }else if(t.k==='sino'){
-    body=famBox(`Haz la pregunta. Respuesta correcta: <b>${t.a}</b>.`)+`<div class="stage"><div class="sent">${esc(t.q)}</div><div class="row" style="justify-content:center"><span class="word" style="font-size:2.2rem">SÍ</span><span style="width:30px"></span><span class="word" style="font-size:2.2rem">NO</span></div></div>`+scoreBtns();
+    body=famBox(`Haz la pregunta.`)+`<div class="stage"><div class="sent">${esc(t.q)}</div>${resp(t.a)}<div class="row" style="justify-content:center"><span class="word" style="font-size:2.2rem">SÍ</span><span style="width:30px"></span><span class="word" style="font-size:2.2rem">NO</span></div></div>`+scoreBtns();
   }else if(t.k==='nombrar'){
     const cues=[`Para qué sirve: <b>${esc(t.t.uso)}</b>`,`Completa: <b>${esc(t.t.frase)}</b>`,`Primera sílaba: <b>${esc(silaba(t.t.w))}…</b>`,`La palabra: <b>${esc(t.t.w)}</b> (que la repita)`];
     body=famBox('Pregunta “¿Qué es esto?” y espera 5–10 segundos. Si no sale, da las pistas en orden.')+
@@ -1929,15 +1933,15 @@ function vRun(){
     const f=t.f, rel=f.rel.replace('/a','');
     const cues=[`Parentesco: <b>“Es tu ${esc(rel)}”</b>`,`Primera sílaba: <b>${esc(silaba(f.nombre.toLowerCase()))}…</b>`,`El nombre: <b>${esc(f.nombre)}</b> (que lo repita)`];
     body=famBox('Pregunta “¿Quién es?” y espera 5–10 segundos. Si no sale, da las pistas en orden.'+(t.sinFoto?' <span class="small">(Esta persona aún no tiene foto: súbela en Ajustes → Fotos.)</span>':''))+
-     `<div class="stage"><div class="pic">${picHTML(f.id,f.emo)}</div><div class="hidden-ans">${esc(f.nombre)} · ${esc(f.rel)}</div>
+     `<div class="stage"><div class="pic">${picHTML(f.id,f.emo)}</div>${resp(f.nombre+' · '+f.rel)}
       <div class="cues">${cues.slice(0,t.pistas).map((c,i)=>`<div class="cue">${i+1}. ${c}</div>`).join('')}</div>
       ${t.pistas<3?`<button class="btn sec" data-act="pista">Dar pista ${t.pistas+1}</button>`:''}</div>
       <div class="score" style="grid-template-columns:2fr 1fr"><button class="s-ok" data-act="nombrado"><span style="font-size:1.6rem">✓</span>Lo ha dicho ${t.pistas?'(con '+t.pistas+' pista'+(t.pistas>1?'s':'')+')':'(sin pistas)'}</button><button class="s-ko" data-act="mark" data-r="fallo"><span style="font-size:1.6rem">✕</span>No le sale</button></div>`;
   }else if(t.k==='rasgos'){
     const Q=[['que','¿Qué es? (comida, animal, objeto…)',t.t.cat],['uso','¿Para qué sirve?',t.t.uso],['donde','¿Dónde está?',t.t.donde],['como','¿Cómo es?',t.t.como],['rec','¿A qué te recuerda?','Libre: un recuerdo, una persona…']];
     body=famBox('Haz cada pregunta y toca la tarjeta cuando responda (vale un gesto o una palabra). Al final: “¿Cómo se llama?”.')+
-     `<div class="stage"><div class="pic">${picHTML(t.t.id,t.t.e)}</div><div class="qs">${Q.map(([k,q,a])=>`<button class="q ${t.qs[k]?'on':''}" data-act="rq" data-k="${k}"><span>${t.qs[k]?'':''}</span><span><b>${q}</b><br><span class="small muted">Ejemplo: ${esc(a)}</span></span></button>`).join('')}</div>
-      <div class="hidden-ans">Al final: ¿Cómo se llama? → ${esc(t.t.w)}</div></div>`+scoreBtns();
+     `<div class="stage"><div class="pic">${picHTML(t.t.id,t.t.e)}</div><div class="qs">${Q.map(([k,q,a])=>`<button class="q ${t.qs[k]?'on':''}" data-act="rq" data-k="${k}"><span>${t.qs[k]?'':''}</span><span><b>${q}</b><br>${t.ver?`<span class="small muted">Ejemplo: ${esc(a)}</span>`:''}</span></button>`).join('')}</div>
+      ${resp('Se llama: '+t.t.w)}</div>`+scoreBtns();
   }else if(t.k==='cat'){
     body=famBox('Di la categoría. Pulsa Empezar y toca +1 por cada palabra válida (las repetidas no cuentan).')+
      `<div class="stage"><div class="sent">Dime: ${esc(t.c)}</div><div class="bigtimer" id="cdown">${fmt(t.left)}</div><div class="tally" id="tally">${t.n}</div>
@@ -1946,22 +1950,22 @@ function vRun(){
       ${t.left<=0?`<button class="btn big" data-act="catFin" style="max-width:340px">Guardar ${t.n} palabras →</button>`:''}</div>`;
   }else if(t.k==='frase'){
     body=famBox('Señala la foto y pregunta: <b>«¿Qué está haciendo?»</b> Espera 5–10 segundos. Si no le sale, ayúdala: haz el gesto, dile la primera sílaba o dale a elegir entre dos («¿come o cocina?»).')+
-     `<div class="stage"><div class="pic">${picHTML(t.a.id,t.a.e)}</div><div class="hidden-ans">Respuesta: ${esc(t.a.v)} · ${esc(t.a.s1)}</div></div>
+     `<div class="stage"><div class="pic">${picHTML(t.a.id,t.a.e)}</div>${resp(t.a.v+' · '+t.a.s1)}</div>
       <div class="score" style="grid-template-columns:1fr 1fr"><button class="s-ok" data-act="mark" data-r="ok"><span style="font-size:1.6rem">✓</span>Sin ayuda</button><button class="s-hint" data-act="mark" data-r="pista"><span style="font-size:1.6rem">?</span>Con ayuda</button></div>`;
   }else if(t.k==='comp'){
-    body=famBox('Lee la frase alargando el final y espera.')+`<div class="stage"><div class="sent">${esc(t.q)}</div>${t.ver?`<div class="hidden-ans">Respuesta: ${esc(t.a)}</div>`:`<button class="btn ghost small" data-act="ver">Ver respuesta</button>`}</div>`+scoreBtns();
+    body=famBox('Lee la frase alargando el final y espera.')+`<div class="stage"><div class="sent">${esc(t.q)}</div>${resp(t.a)}</div>`+scoreBtns();
   }else if(t.k==='esc'){
     const lv=run.lv;
-    body=famBox(lv===0?'Que copie la palabra en el papel con rotulador grueso.':lv===1?'Que escriba el nombre de lo que ve. Si se atasca, toca “Ver palabra” un momento.':`Dicta la palabra: <b>${esc(t.t.w)}</b>`)+
+    body=famBox(lv===0?'Que copie la palabra en el papel con rotulador grueso.':lv===1?'Que escriba el nombre de lo que ve. Si se atasca, toca “Ver palabra” un momento.':`Dicta la palabra: <b>${spoil(esc(t.t.w))}</b> <span class="small muted">(toca para verla)</span>`)+
      `<div class="stage">${lv<2?`<div class="pic">${picHTML(t.t.id,t.t.e)}</div>`:'<div style="font-size:5rem"></div>'}
-      ${lv===0||t.ver?`<div class="word">${esc(t.t.w.toUpperCase())}</div>`:lv===1?`<button class="btn ghost small" data-act="ver">Ver palabra</button>`:''}</div>`+scoreBtns();
+      ${lv===0||t.ver?`<div class="word">${esc(t.t.w.toUpperCase())}</div>`:lv===1?`<button class="btn ghost small" data-act="ver">Ver palabra</button>`:''}</div>`+(lv>0?(()=>{t._r=t.t.w;return '';})():'')+scoreBtns();
   }else if(t.k==='conv'){
     const E=t.esc;
     if(!E.length){body=`<div class="card"><p>No hay fotos con preguntas. Añádelas en Catálogo → Conversación con fotos → Contenido.</p></div>`;}
     else{const f=E[t.fi%E.length], st=k=>t.marks[f.id+'|'+k]||'', hechas=Object.keys(t.marks).length;
     const ST={'':'Sin preguntar',ok:'Responde',pista:'Con ayuda',fallo:'No responde'};
     body=famBox('Habla con ella sobre la foto. Toca cada pregunta según conteste: una vez = responde, dos = con ayuda, tres = no responde. Si cuesta, ofrécele dos opciones para elegir.')+
-     `<div class="stage"><div class="pic">${picHTML(f.id,'')}</div><div class="hidden-ans">${esc(f.t)}</div>
+     `<div class="stage"><div class="pic">${picHTML(f.id,'')}</div>
       <div class="qs">${f.q.map((q,k)=>`<button class="q qc ${st(k)}" data-act="convQ" data-k="${k}"><span class="qst">${ST[st(k)]}</span><span><b>${esc(q)}</b></span></button>`).join('')}</div>
       <div class="bigtimer" id="cdown">${fmt(t.left)}</div>
       <div class="small muted">${hechas} respuesta${hechas===1?'':'s'} marcada${hechas===1?'':'s'} · foto ${(t.fi%E.length)+1} de ${E.length}</div>
@@ -1971,6 +1975,9 @@ function vRun(){
 }
 function dondeEsta(w){if(['gafas','tijeras'].includes(w))return 'están las '+w;return 'está '+((/a$/.test(w)||['llave','flor'].includes(w))?'la ':'el ')+w;}
 function silaba(w){const v='aeiouáéíóú';let i=0;while(i<w.length&&!v.includes(w[i]))i++;while(i<w.length&&v.includes(w[i]))i++;return w.slice(0,Math.max(i,2));}
+function resp(txt){const t=run&&run.trials[run.i];if(t)t._r=txt;return t&&t.ver?`<div class="hidden-ans">${esc(txt)}</div>`:`<button class="btn ghost small verresp" data-act="ver">Ver respuesta <span class="small muted">(solo el familiar)</span></button>`;}
+const spoil=txt=>`<span class="spoil" onclick="this.classList.add('on')" title="Toca para ver">${txt}</span>`;
+function flashResp(){const t=run&&run.trials[run.i];if(!t||!t._r)return;const d=document.createElement('div');d.className='flashresp';d.innerHTML=`<span>Respuesta</span>${esc(t._r)}`;document.body.appendChild(d);setTimeout(()=>d.remove(),2200);}
 function mark(r){
   const t=run.trials[run.i];
   run.res[run.i]=r; if(r==='ok')burst('');
@@ -2424,6 +2431,7 @@ function reducir(file,max){return new Promise((res,rej)=>{const img=new Image();
 let fotoId=null;
 const ACT={
  go:d=>{$('#layer').innerHTML='';if(view==='ajustes'&&d.v!=='ajustes')PD=null;
+   if(view==='run'&&run&&run.practica){clearInterval(tickT);run=null;view=d.v;render();return;}
    if(view==='run'){preguntar('¿Salir del ejercicio?','',[
      ['Salir y guardar lo hecho',()=>{cerrarRun(true);view=d.v;render();}],
      ['Salir sin guardar',()=>{cerrarRun(false);view=d.v;render();},'sec'],
@@ -2454,7 +2462,7 @@ const ACT={
    ['Salir y guardar lo hecho',()=>{const id=run.ex;cerrarRun(true);run={ex:id};view='detalle';render();}],
    ['Salir sin guardar',()=>{const id=run.ex;cerrarRun(false);run={ex:id};view='detalle';render();},'sec'],
    ['← Seguir con el ejercicio',null,'ghost']]),
- mark:d=>mark(d.r),
+ mark:d=>{flashResp();mark(d.r);},
  pick:d=>{
   const t=run.trials[run.i]; if(run.locked)return; const el=$('#ch_'+d.id);
   if(d.id===t.t.id){el.classList.add('right');run.locked=true;setTimeout(()=>mark(run.tries===0?'ok':'pista'),650);}
@@ -2462,7 +2470,7 @@ const ACT={
     if(run.tries>=2){run.locked=true;$('#ch_'+t.t.id).classList.add('right');toast('Era: '+t.t.w+'. Tocadla juntas y decidla.');setTimeout(()=>mark('fallo'),2200);}}
  },
  pista:()=>{run.trials[run.i].pistas++;render();},
- nombrado:()=>mark(run.trials[run.i].pistas?'pista':'ok'),
+ nombrado:()=>{flashResp();mark(run.trials[run.i].pistas?'pista':'ok');},
  rq:d=>{const t=run.trials[run.i];t.qs[d.k]=!t.qs[d.k];render();},
  paso:()=>{run.trials[run.i].paso++;render();},
  ver:()=>{run.trials[run.i].ver=true;render();},
@@ -2584,7 +2592,7 @@ function tiempoReal(){
 /* App instalable (icono en el móvil, la tablet o el PC) */
 let instalarEvt=null;
 const esApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-const APP_VERSION='v42';
+const APP_VERSION='v43';
 if('serviceWorker' in navigator&&location.protocol==='https:'){
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
     const buscar=()=>reg.update().catch(()=>{});
