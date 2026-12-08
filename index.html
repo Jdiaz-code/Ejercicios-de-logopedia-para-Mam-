@@ -907,7 +907,7 @@ function mezclarAjuste(clave,valor,ts){
   else if(clave.startsWith('rxv:')&&!antes&&valor&&!window.__silencio&&valor.to===persona&&valor.by!==persona&&Date.now()-valor.ts<10*60000)emojiFlota(valor.e,valor.by+' ha reaccionado'+(valor.txt?' a «'+valor.txt+'»':''));
   else if(clave.startsWith('nota:')&&!antes&&valor&&valor.by!==persona&&!window.__silencio&&Date.now()-valor.ts<10*60000){avisoTexto(valor.by+' ha dejado una '+(valor.tipo==='prop'?'propuesta':'anotación')+': '+valor.txt.slice(0,100));paintNav();}
   else if(clave.startsWith('cb:')&&valor&&valor.by!==persona&&!window.__silencio){if(valor.estado==='pend'&&(valor.afect||[]).includes(persona)&&!(valor.resp||{})[persona]){avisoTexto(valor.by+' ha solicitado un cambio de turno'+(valor.motivo?': '+valor.motivo:''));setTimeout(revisarCambios,400);}paintNav();}
-  else if(clave.startsWith('cb:')&&valor&&valor.by===persona&&antes&&antes.estado==='pend'&&valor.estado!=='pend'&&!window.__silencio){avisoTexto('Tu cambio de turno ha sido '+(valor.estado==='ok'?'aceptado':'rechazado'));}
+  else if(clave.startsWith('cb:')&&valor&&valor.by===persona&&antes&&antes.estado==='pend'&&valor.estado!=='pend'&&!window.__silencio){avisoTexto(valor.estado==='contra'?'Te han hecho una contrapropuesta a tu cambio de turno':'Tu cambio de turno ha sido '+(valor.estado==='ok'?'aceptado':'rechazado'));}
   else if(clave.startsWith('msg:')){if(view==='equipo')setTimeout(()=>pintarChat(),0);
     if(!antes&&valor&&valor.by!==persona&&!window.__silencio&&!valor.del&&Date.now()-valor.ts<10*60000&&(view!=='equipo'||document.visibilityState!=='visible')){avisoTexto(valor.by+': '+valor.txt.slice(0,120));paintNav();}}
   return true;
@@ -1527,7 +1527,7 @@ let TC={vista:'2sem',off:0,modo:null,sel:[],draft:{},prev:null,par:true,opts:nul
 const addD=(f,n)=>{const d=new Date(f+'T12:00');d.setDate(d.getDate()+n);return hoyStr(d);};
 const colorDe=n=>{const L=perfil().familiares||[];const i=L.indexOf(n);return i<0?'#777':PAL[i%PAL.length];};
 const tnQ=k=>(A('tn:'+k)||{}).q||'';
-function tnVer(k){if(TC.prev){const c=TC.prev.find(x=>x.f+':'+x.b===k);if(c)return c.a;}if(TC.modo==='manual'&&k in TC.draft)return TC.draft[k];return tnQ(k);}
+function tnVer(k){const PV=TC.prev||(TC.prevReq&&(A(TC.prevReq)||{}).cambios);if(PV){const c=PV.find(x=>x.f+':'+x.b===k);if(c)return c.a;}if(TC.modo==='manual'&&k in TC.draft)return TC.draft[k];return tnQ(k);}
 function cambiosPend(){return Object.entries(DB.ajustes).filter(([k,x])=>k.startsWith('cb:')&&x&&x.v&&!x.v.del).map(([k,x])=>({id:k,...x.v})).sort((a,b)=>b.ts-a.ts);}
 const meToca=c=>c.estado==='pend'&&(c.afect||[]).includes(persona)&&!(c.resp||{})[persona];
 function rangoTurnos(){const hoy=new Date();hoy.setHours(12,0,0,0);
@@ -1537,12 +1537,14 @@ function rangoTurnos(){const hoy=new Date();hoy.setHours(12,0,0,0);
   const n=TC.vista==='sem'?7:14;const ini=new Date(hoy);ini.setDate(ini.getDate()-((ini.getDay()+6)%7)+TC.off*n);
   const L=[...Array(n)].map((_,i)=>{const d=new Date(ini);d.setDate(d.getDate()+i);return hoyStr(d);});
   const fd=f=>new Date(f+'T12:00').toLocaleDateString('es-ES',{day:'numeric',month:'short'});return {L,tit:fd(L[0])+' – '+fd(L[L.length-1]),mes:null};}
-function slotHTML(f,b){const k=f+':'+b,q=tnVer(k),orig=tnQ(k),cam=(TC.prev||TC.modo==='manual')&&q!==orig,sel=TC.sel.includes(k),pas=f<hoyStr();
-  return `<button class="tslot ts-${b} ${sel?'sel':''} ${cam?'cam':''} ${pas?'pas':''}" data-act="tSlot" data-k="${k}" style="${q?`--pc:${colorDe(q)}`:''}"><span class="tfr">${FR[b]}</span><span class="tq">${q?esc(q):'—'}</span><span class="tqs">${q?esc(q.slice(0,3)):'—'}</span>${b==='n'?'<span class="tarr" title="La noche sigue en la mañana siguiente">→</span>':''}${cam&&orig?`<s class="tant">${esc(orig)}</s>`:''}</button>`;}
+function slotHTML(f,b){const k=f+':'+b,q=tnVer(k),orig=tnQ(k),cam=(TC.prev||TC.prevReq||TC.modo==='manual')&&q!==orig&&!!q,sel=TC.sel.includes(k),pas=f<hoyStr();
+  return `<button class="tslot ts-${b} ${sel?'sel':''} ${cam?'cam':''} ${pas?'pas':''}" data-act="tSlot" data-k="${k}" style="${q?`--pc:${colorDe(q)}`:''}"><span class="tfr">${FR[b]}</span><span class="tq">${q?esc(q):'—'}</span><span class="tqs">${q?esc(q.slice(0,3)):'—'}</span>${cam&&orig?`<s class="tant">${esc(orig)}</s>`:''}</button>`;}
 function turnosHTML(){
   const {L,tit,mes}=rangoTurnos(),fam=perfil().familiares||[],C=cambiosPend();
   const barra=TC.modo==='pedir'?`<div class="tmodo"><b>Solicitar cambio:</b> toca tus turnos que necesitas cambiar (${TC.sel.length} elegido${TC.sel.length===1?'':'s'}). <button class="btn small" data-act="tProponer" ${TC.sel.length?'':'disabled'}>Ver opciones →</button> <button class="btn small ghost" data-act="tCancelar">Cancelar</button></div>`
-   :TC.modo==='manual'?`<div class="tmodo"><b>Cambio a mano:</b> toca cada turno y elige quién lo haría. Los cambios salen marcados. <button class="btn small" data-act="tEnviarManual" ${Object.keys(TC.draft).some(k=>TC.draft[k]!==tnQ(k))?'':'disabled'}>Enviar propuesta →</button> <button class="btn small ghost" data-act="tCancelar">Cancelar</button></div>`
+   :TC.modo==='manual'&&!TC.contra?`<div class="tmodo"><b>Cambio a mano:</b> toca cada turno y elige quién lo haría. Los cambios salen marcados. <button class="btn small" data-act="tEnviarManual" ${Object.keys(TC.draft).some(k=>TC.draft[k]!==tnQ(k))?'':'disabled'}>Enviar propuesta →</button> <button class="btn small ghost" data-act="tCancelar">Cancelar</button></div>`
+   :TC.prevReq?(()=>{const c=A(TC.prevReq)||{};return `<div class="tmodo"><b>Vista previa de la solicitud de ${esc(c.by||'')}</b>${c.motivo?` (motivo: ${esc(c.motivo)})`:''}: en amarillo lo que cambia. ${meToca({...c})?`<button class="btn small" data-act="tResp" data-id="${TC.prevReq}" data-r="ok">Aceptar</button><button class="btn small danger" data-act="tResp" data-id="${TC.prevReq}" data-r="no">Rechazar</button><button class="btn small sec" data-act="tContra" data-id="${TC.prevReq}">Proponer otra forma</button>`:''}<button class="btn small ghost" data-act="tCancelar">Cerrar vista previa</button></div>`;})()
+   :TC.modo==='manual'&&TC.contra?`<div class="tmodo"><b>Tu contrapropuesta:</b> parte de lo que pidió ${esc((A(TC.contra)||{}).by||'')}. Toca los turnos y cambia lo que quieras. <button class="btn small" data-act="tEnviarManual" ${Object.keys(TC.draft).some(k=>TC.draft[k]!==tnQ(k))?'':'disabled'}>Enviar contrapropuesta →</button> <button class="btn small ghost" data-act="tCancelar">Cancelar</button></div>`
    :TC.prev?`<div class="tmodo"><b>Vista previa</b> de cómo quedaría (en amarillo lo que cambia). <button class="btn small" data-act="tEnviarPrev">Enviar esta propuesta →</button> <button class="btn small ghost" data-act="tVolverOpts">← Otras opciones</button></div>`:'';
   const cnt={};L.forEach(f=>FRORD.forEach(b=>{const q=tnQ(f+':'+b);if(q)cnt[q]=(cnt[q]||0)+1;}));
   return `<div class="card turnos"><div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div><h2 style="margin:0">Calendario de turnos</h2><p class="small muted" style="margin:2px 0 0">${tit.charAt(0).toUpperCase()+tit.slice(1)}</p></div>
@@ -1552,17 +1554,18 @@ function turnosHTML(){
    <div class="tgrid">${['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].map(d=>`<div class="tdh">${d}</div>`).join('')}
    ${L.map(f=>{const d=new Date(f+'T12:00');return `<div class="tday ${f===hoyStr()?'hoy':''} ${mes!=null&&d.getMonth()!==mes?'fuera':''}"><div class="tdn">${d.getDate()}${d.getDate()===1||f===L[0]?' '+d.toLocaleDateString('es-ES',{month:'short'}):''}</div>${FRORD.map(b=>slotHTML(f,b)).join('')}</div>`;}).join('')}</div>
    <div class="tley">${fam.map(n=>`<span><i style="background:${colorDe(n)}"></i>${esc(n)} <span class="muted">${cnt[n]||0}</span></span>`).join('')}</div>
-   ${TC.modo||TC.prev?'':`<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn" data-act="tPedir">Solicitar un cambio de turno</button><button class="btn sec" data-act="tManual">Cambiar a mano y proponer</button></div>
-   <p class="small muted" style="margin:8px 0 0">Toca un turno para poner quién lo hace. La noche (arriba, con flecha) sigue en la mañana del día siguiente: al poner a alguien de noche, la mañana siguiente se le asigna también si está libre.</p>`}
+   ${TC.modo||TC.prev||TC.prevReq?'':`<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn" data-act="tPedir">Solicitar un cambio de turno</button><button class="btn sec" data-act="tManual">Cambiar a mano y proponer</button></div>
+   <p class="small muted" style="margin:8px 0 0">Toca un turno para poner quién lo hace. Al poner a alguien de noche, la mañana del día siguiente se le asigna también si está libre.</p>`}
    ${C.length?`<details class="tcambios" ${C.some(c=>c.estado==='pend')?'open':''}><summary><b>Solicitudes de cambio</b> <span class="small muted">${C.filter(c=>c.estado==='pend').length} pendiente${C.filter(c=>c.estado==='pend').length===1?'':'s'}</span></summary>${C.slice(0,20).map(cambioHTML).join('')}</details>`:''}
   </div>`;}
 const fTurno=f=>new Date(f+'T12:00').toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'});
 function listaCambios(cs){return cs.map(c=>`<li>${FR[c.b]} del ${fTurno(c.f)}: ${c.de?esc(c.de):'nadie'} → <b>${c.a?esc(c.a):'nadie'}</b></li>`).join('');}
-function cambioHTML(c){const E={pend:['Pendiente','s-inc'],ok:['Aceptado','s-hecha'],no:['Rechazado','s-no'],cancel:['Cancelado','s-pend']}[c.estado]||['','']; 
+function cambioHTML(c){const E={pend:['Pendiente','s-inc'],ok:['Aceptado','s-hecha'],no:['Rechazado','s-no'],cancel:['Cancelado','s-pend'],contra:['Con contrapropuesta','s-curso']}[c.estado]||['','']; 
   return `<div class="tcb"><div class="row" style="justify-content:space-between;gap:8px"><div><b>${esc(c.by)}</b> pide un cambio · <span class="small muted">${haceTxt(c.ts)}</span></div><span class="chip ${E[1]}">${E[0]}</span></div>
    ${c.motivo?`<div class="small">Motivo: ${esc(c.motivo)}</div>`:''}<ul class="small">${listaCambios(c.cambios)}</ul>
    <div class="small muted">${(c.afect||[]).map(n=>`${esc(n)}: ${(c.resp||{})[n]==='ok'?'acepta':(c.resp||{})[n]==='no'?'rechaza':'sin responder'}`).join(' · ')}</div>
-   ${meToca(c)?`<div class="row" style="gap:6px;margin-top:6px"><button class="btn small" data-act="tResp" data-id="${c.id}" data-r="ok">Aceptar</button><button class="btn small danger" data-act="tResp" data-id="${c.id}" data-r="no">Rechazar</button></div>`:''}
+   ${c.ref?`<div class="small muted">Contrapropuesta a una solicitud de ${esc((A(c.ref)||{}).by||'')}</div>`:''}
+   <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap">${c.estado==='pend'?`<button class="btn small sec" data-act="tVerReq" data-id="${c.id}">Ver cómo queda</button>`:''}${meToca(c)?`<button class="btn small" data-act="tResp" data-id="${c.id}" data-r="ok">Aceptar</button><button class="btn small danger" data-act="tResp" data-id="${c.id}" data-r="no">Rechazar</button><button class="btn small sec" data-act="tContra" data-id="${c.id}">Proponer otra forma</button>`:''}</div>
    ${c.by===persona&&c.estado==='pend'?`<button class="btn small ghost" style="margin-top:6px" data-act="tAnular" data-id="${c.id}">Anular solicitud</button>`:''}</div>`;}
 function proponerTurnos(R,S){
   const fam=(perfil().familiares||[]).filter(n=>n!==R),hoy=hoyStr();
@@ -1594,14 +1597,15 @@ function modalOpciones(){const R=persona;let S=[...TC.sel];
 function enviarCambio(cambios){const mot=(($('#tMotivo')||{}).value||TC.motivo||'').trim();
   const afect=[...new Set(cambios.flatMap(c=>[c.de,c.a]).filter(n=>n&&n!==persona))];
   const id='cb:'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
-  setA(id,{by:persona,ts:Date.now(),motivo:mot,cambios,afect,resp:{},estado:afect.length?'pend':'ok'});
+  if(TC.contra){const o=A(TC.contra);if(o){setA(TC.contra,{...o,estado:'contra',resp:{...(o.resp||{}),[persona]:'contra'}});if(o.by!==persona&&!afect.includes(o.by))afect.push(o.by);}}
+  setA(id,{by:persona,ts:Date.now(),motivo:mot,cambios,afect,resp:{},estado:afect.length?'pend':'ok',...(TC.contra?{ref:TC.contra}:{})});
   if(!afect.length)aplicarCambio(cambios);
   crearEvento('turno',persona+' solicita un cambio de turno',(mot?'Motivo: '+mot+' · ':'')+cambios.length+' turno'+(cambios.length>1?'s':''));
-  TC={...TC,modo:null,sel:[],draft:{},prev:null,opts:null,motivo:''};$('#layer').innerHTML='';toast('Solicitud enviada');render();}
+  TC={...TC,modo:null,sel:[],draft:{},prev:null,prevReq:null,contra:null,opts:null,motivo:''};$('#layer').innerHTML='';toast('Solicitud enviada');render();}
 function aplicarCambio(cambios){cambios.forEach(c=>setA('tn:'+c.f+':'+c.b,{q:c.a||'',by:persona,ts:Date.now()}));}
 function revisarCambios(){if(!persona||view==='run'||$('#layer').innerHTML)return;const c=cambiosPend().find(x=>meToca(x)&&!sessionStorage.getItem('cbvisto_'+x.id));if(!c)return;sessionStorage.setItem('cbvisto_'+c.id,'1');
   $('#layer').innerHTML=`<div class="modal"><div class="card"><h2 style="margin-top:0">Solicitud de cambio de turno</h2><p><b>${esc(c.by)}</b> ha solicitado un cambio de turno${c.motivo?` por el motivo: <i>${esc(c.motivo)}</i>`:''}.</p><ul>${listaCambios(c.cambios)}</ul>
-   <div class="grid" style="gap:10px"><button class="btn big" data-act="tResp" data-id="${c.id}" data-r="ok">Aceptar</button><button class="btn big danger" data-act="tResp" data-id="${c.id}" data-r="no">Rechazar</button><button class="btn ghost" data-act="tVerCal">Ver el calendario</button></div></div></div>`;}
+   <div class="grid" style="gap:10px"><button class="btn big" data-act="tResp" data-id="${c.id}" data-r="ok">Aceptar</button><button class="btn big danger" data-act="tResp" data-id="${c.id}" data-r="no">Rechazar</button><button class="btn sec" data-act="tVerReq" data-id="${c.id}">Ver cómo queda en el calendario</button><button class="btn sec" data-act="tContra" data-id="${c.id}">Proponer otra forma</button><button class="btn ghost" data-act="cerrarModal">Más tarde</button></div></div></div>`;}
 
 /* ---------- Sesiones de mañana (hasta las 15:00) y tarde (hasta las 23:00) ---------- */
 let semOff=0, diaF=null, revT=0;
@@ -2605,7 +2609,7 @@ const ACT={
      ['Dejar vacío',()=>{if(TC.modo==='manual')TC.draft[k]='';else setA('tn:'+k,{q:'',by:persona,ts:Date.now()});render();},'ghost'],['Cancelar',null,'ghost']]);},
  tPedir:()=>{if(!persona){pedirPersona(()=>ACT.tPedir());return;}TC.modo='pedir';TC.sel=[];render();},
  tManual:()=>{if(!persona){pedirPersona(()=>ACT.tManual());return;}TC.modo='manual';TC.draft={};render();},
- tCancelar:()=>{TC={...TC,modo:null,sel:[],draft:{},prev:null,opts:null};$('#layer').innerHTML='';render();},
+ tCancelar:()=>{TC={...TC,modo:null,sel:[],draft:{},prev:null,prevReq:null,contra:null,opts:null};$('#layer').innerHTML='';render();},
  tProponer:()=>{modalOpciones();},
  tPrev:d=>{TC.motivo=(($('#tMotivo')||{}).value||'');TC.prev=TC.opts[+d.i].cambios;TC.prevI=+d.i;TC.modo=null;$('#layer').innerHTML='';render();},
  tVolverOpts:()=>{TC.prev=null;TC.modo='pedir';render();modalOpciones();},
@@ -2618,8 +2622,10 @@ const ACT={
  tResp:d=>{const c=A(d.id);if(!c)return;const resp={...(c.resp||{}),[persona]:d.r};let estado=c.estado;
    if(d.r==='no')estado='no';else if((c.afect||[]).every(n=>resp[n]==='ok')){estado='ok';aplicarCambio(c.cambios);}
    setA(d.id,{...c,resp,estado});if(estado!=='pend')crearEvento('turno','Cambio de turno '+(estado==='ok'?'aceptado':'rechazado'),'Solicitado por '+c.by+(d.r==='no'?' · lo rechaza '+persona:''));
-   $('#layer').innerHTML='';toast(d.r==='ok'?'Aceptado':'Rechazado');render();},
+   TC.prevReq=null;$('#layer').innerHTML='';toast(d.r==='ok'?'Aceptado':'Rechazado');render();},
  tAnular:d=>{const c=A(d.id);if(c)setA(d.id,{...c,estado:'cancel'});render();},
+ tVerReq:d=>{TC={...TC,modo:null,prev:null,prevReq:d.id,contra:null};const c=A(d.id);if(c&&c.cambios[0]){const dd=Math.floor((new Date(c.cambios.map(x=>x.f).sort()[0]+'T12:00')-new Date(hoyStr()+'T12:00'))/864e5);TC.vista='2sem';TC.off=Math.max(0,Math.floor((dd+((new Date().getDay()+6)%7))/14));}$('#layer').innerHTML='';view='equipo';render();window.scrollTo(0,0);},
+ tContra:d=>{const c=A(d.id);if(!c)return;TC={...TC,prev:null,prevReq:null,modo:'manual',contra:d.id,draft:{},motivo:'Contrapropuesta a la solicitud de '+c.by+(c.motivo?' ('+c.motivo+')':'')};c.cambios.forEach(x=>TC.draft[x.f+':'+x.b]=x.a);$('#layer').innerHTML='';view='equipo';render();window.scrollTo(0,0);toast('Cambia los turnos que quieras y envía tu propuesta');},
  tVerCal:()=>{$('#layer').innerHTML='';view='equipo';render();},
  fotoNav:d=>{const t=run.trials[run.i];t.gi=((t.gi||0)+Number(d.v)+1000)%1000;render();},
  pista:()=>{run.trials[run.i].pistas++;render();},
@@ -2747,7 +2753,7 @@ function tiempoReal(){
 /* App instalable (icono en el móvil, la tablet o el PC) */
 let instalarEvt=null;
 const esApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-const APP_VERSION='v44';
+const APP_VERSION='v46';
 if('serviceWorker' in navigator&&location.protocol==='https:'){
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
     const buscar=()=>reg.update().catch(()=>{});
