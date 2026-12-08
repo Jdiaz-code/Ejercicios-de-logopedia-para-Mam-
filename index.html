@@ -376,6 +376,8 @@ nav.bottom{display:none}
 .objn{font-weight:800;font-size:.9rem;margin-top:4px}.objb{font-size:.75rem}
 .objform{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.objform input{padding:8px;border-radius:8px;border:1px solid #d9d2c4;font:inherit}@media(max-width:600px){.objform{grid-template-columns:1fr}}
 .tfiltro{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px}.tfb{border:1.5px solid var(--pc,#c9c2b4);background:#fff;color:var(--pc,#555);border-radius:99px;padding:4px 12px;font-weight:800;cursor:pointer;font:inherit;font-size:.85rem}.tfb.on{background:var(--pc,#2e5b4f);color:#fff;border-color:var(--pc,#2e5b4f)}
+.tdeuda{flex-basis:100%;margin-top:4px;font-size:.9rem}.tsaldo{display:inline-block;margin-left:6px;padding:2px 10px;border-radius:99px;font-weight:800;background:#eee}.tsaldo.pos{background:#dff3e6;color:#1f6b4a}.tsaldo.neg{background:#fbe0dc;color:#a32a1a}
+.tguardar{background:#e6eefb;border-color:#8aa9d8}
 </style>
 </head>
 <body>
@@ -1553,7 +1555,14 @@ let TC={vista:'2sem',off:0,modo:null,sel:[],draft:{},prev:null,par:true,opts:nul
 const addD=(f,n)=>{const d=new Date(f+'T12:00');d.setDate(d.getDate()+n);return hoyStr(d);};
 const colorDe=n=>{const L=perfil().familiares||[];const i=L.indexOf(n);return i<0?'#777':PAL[i%PAL.length];};
 const tnQ=k=>(A('tn:'+k)||{}).q||'';
-function tnVer(k){const PV=TC.prev||(TC.prevReq&&(A(TC.prevReq)||{}).cambios);if(PV){const c=PV.find(x=>x.f+':'+x.b===k);if(c)return c.a;}if(TC.modo==='manual'&&k in TC.draft)return TC.draft[k];return tnQ(k);}
+function deudas(cambios){const M={};cambios.forEach(c=>{if(!c.de||!c.a||c.de===c.a)return;const key=[c.de,c.a].sort().join('|');const sg=c.de<c.a?1:-1;M[key]=(M[key]||0)+sg;});
+  return Object.entries(M).filter(([,v])=>v).map(([k,v])=>{const [x,y]=k.split('|');return v>0?{debe:x,a:y,n:v}:{debe:y,a:x,n:-v};});}
+function deudasHTML(cambios){const D=deudas(cambios);if(!D.length)return '';
+  const txt=D.map(d=>d.a===persona?`<b>${esc(d.debe)} te debe ${d.n}</b>`:d.debe===persona?`<b>Debes ${d.n} a ${esc(d.a)}</b>`:`${esc(d.debe)} debe ${d.n} a ${esc(d.a)}`);
+  let yo=null;D.forEach(d=>{if(d.a===persona)yo=(yo||0)+d.n;if(d.debe===persona)yo=(yo||0)-d.n;});
+  return `<div class="tdeuda"><span class="small muted">Contador de turnos:</span> ${txt.join(' · ')}${yo!=null?` <span class="tsaldo ${yo>0?'pos':yo<0?'neg':''}">Tu saldo: ${yo>0?'+':''}${yo}</span>`:''}</div>`;}
+const cambiosDe=obj=>Object.keys(obj).filter(k=>obj[k]!==tnQ(k)).map(k=>{const [f,b]=k.split(':');return {f,b,de:tnQ(k),a:obj[k]};});
+function tnVer(k){if(!TC.modo&&!TC.prev&&!TC.prevReq&&TC.ed&&k in TC.ed)return TC.ed[k];const PV=TC.prev||(TC.prevReq&&(A(TC.prevReq)||{}).cambios);if(PV){const c=PV.find(x=>x.f+':'+x.b===k);if(c)return c.a;}if(TC.modo==='manual'&&k in TC.draft)return TC.draft[k];return tnQ(k);}
 function cambiosPend(){return Object.entries(DB.ajustes).filter(([k,x])=>k.startsWith('cb:')&&x&&x.v&&!x.v.del).map(([k,x])=>({id:k,...x.v})).sort((a,b)=>b.ts-a.ts);}
 const meToca=c=>c.estado==='pend'&&(c.afect||[]).includes(persona)&&!(c.resp||{})[persona];
 function rangoTurnos(){const hoy=new Date();hoy.setHours(12,0,0,0);
@@ -1563,14 +1572,15 @@ function rangoTurnos(){const hoy=new Date();hoy.setHours(12,0,0,0);
   const n=TC.vista==='sem'?7:14;const ini=new Date(hoy);ini.setDate(ini.getDate()-((ini.getDay()+6)%7)+TC.off*n);
   const L=[...Array(n)].map((_,i)=>{const d=new Date(ini);d.setDate(d.getDate()+i);return hoyStr(d);});
   const fd=f=>new Date(f+'T12:00').toLocaleDateString('es-ES',{day:'numeric',month:'short'});return {L,tit:fd(L[0])+' – '+fd(L[L.length-1]),mes:null};}
-function slotHTML(f,b){const k=f+':'+b,q0=tnVer(k),q=TC.filtro&&q0!==TC.filtro&&!TC.modo&&!TC.prev&&!TC.prevReq?'':q0,orig=tnQ(k),cam=(TC.prev||TC.prevReq||TC.modo==='manual')&&q!==orig&&!!q,sel=TC.sel.includes(k),pas=f<hoyStr();
+function slotHTML(f,b){const k=f+':'+b,q0=tnVer(k),q=TC.filtro&&q0!==TC.filtro&&!TC.modo&&!TC.prev&&!TC.prevReq?'':q0,orig=tnQ(k),cam=(TC.prev||TC.prevReq||TC.modo==='manual'||(TC.ed&&k in TC.ed))&&q!==orig&&!!q,sel=TC.sel.includes(k),pas=f<hoyStr();
   return `<button class="tslot ts-${b} ${sel?'sel':''} ${cam?'cam':''} ${pas?'pas':''}" data-act="tSlot" data-k="${k}" style="${q?`--pc:${colorDe(q)}`:''}"><span class="tfr">${FR[b]}</span><span class="tq">${q?esc(q):'—'}</span><span class="tqs">${q?esc(q.slice(0,3)):'—'}</span>${cam&&orig?`<s class="tant">${esc(orig)}</s>`:''}</button>`;}
 function turnosHTML(){
   const {L,tit,mes}=rangoTurnos(),fam=perfil().familiares||[],C=cambiosPend();
   const barra=TC.modo==='pedir'?`<div class="tmodo"><b>Solicitar cambio:</b> toca tus turnos que necesitas cambiar (${TC.sel.length} elegido${TC.sel.length===1?'':'s'}). <button class="btn small" data-act="tProponer" ${TC.sel.length?'':'disabled'}>Ver opciones →</button> <button class="btn small ghost" data-act="tCancelar">Cancelar</button></div>`
-   :TC.modo==='manual'&&!TC.contra?`<div class="tmodo"><b>Cambio a mano:</b> toca cada turno y elige quién lo haría. Los cambios salen marcados. <button class="btn small" data-act="tEnviarManual" ${Object.keys(TC.draft).some(k=>TC.draft[k]!==tnQ(k))?'':'disabled'}>Enviar propuesta →</button> <button class="btn small ghost" data-act="tCancelar">Cancelar</button></div>`
+   :TC.modo==='manual'&&!TC.contra?`<div class="tmodo"><b>Cambio a mano:</b> toca cada turno y elige quién lo haría. Los cambios salen marcados. <button class="btn small" data-act="tEnviarManual" ${cambiosDe(TC.draft).length?'':'disabled'}>Enviar propuesta →</button> <button class="btn small ghost" data-act="tCancelar">Cancelar</button>${deudasHTML(cambiosDe(TC.draft))}</div>`
    :TC.prevReq?(()=>{const c=A(TC.prevReq)||{};return `<div class="tmodo"><b>Vista previa de la solicitud de ${esc(c.by||'')}</b>${c.motivo?` (motivo: ${esc(c.motivo)})`:''}: en amarillo lo que cambia. ${meToca({...c})?`<button class="btn small" data-act="tResp" data-id="${TC.prevReq}" data-r="ok">Aceptar</button><button class="btn small danger" data-act="tResp" data-id="${TC.prevReq}" data-r="no">Rechazar</button><button class="btn small sec" data-act="tContra" data-id="${TC.prevReq}">Proponer otra forma</button>`:''}<button class="btn small ghost" data-act="tCancelar">Cerrar vista previa</button></div>`;})()
-   :TC.modo==='manual'&&TC.contra?`<div class="tmodo"><b>Tu contrapropuesta:</b> parte de lo que pidió ${esc((A(TC.contra)||{}).by||'')}. Toca los turnos y cambia lo que quieras. <button class="btn small" data-act="tEnviarManual" ${Object.keys(TC.draft).some(k=>TC.draft[k]!==tnQ(k))?'':'disabled'}>Enviar contrapropuesta →</button> <button class="btn small ghost" data-act="tCancelar">Cancelar</button></div>`
+   :TC.modo==='manual'&&TC.contra?`<div class="tmodo"><b>Tu contrapropuesta:</b> parte de lo que pidió ${esc((A(TC.contra)||{}).by||'')}. Toca los turnos y cambia lo que quieras. <button class="btn small" data-act="tEnviarManual" ${cambiosDe(TC.draft).length?'':'disabled'}>Enviar contrapropuesta →</button> <button class="btn small ghost" data-act="tCancelar">Cancelar</button>${deudasHTML(cambiosDe(TC.draft))}</div>`
+   :TC.ed&&cambiosDe(TC.ed).length?`<div class="tmodo tguardar"><b>Tienes ${cambiosDe(TC.ed).length} cambio${cambiosDe(TC.ed).length>1?'s':''} sin guardar</b> en el calendario. <button class="btn small" data-act="tGuardar">Guardar</button> <button class="btn small ghost" data-act="tDescartar">Descartar</button>${deudasHTML(cambiosDe(TC.ed))}</div>`
    :TC.prev?`<div class="tmodo"><b>Vista previa</b> de cómo quedaría (en amarillo lo que cambia). <button class="btn small" data-act="tEnviarPrev">Enviar esta propuesta →</button> <button class="btn small ghost" data-act="tVolverOpts">← Otras opciones</button></div>`:'';
   const cnt={};L.forEach(f=>FRORD.forEach(b=>{const q=tnQ(f+':'+b);if(q)cnt[q]=(cnt[q]||0)+1;}));
   return `<div class="card turnos"><div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div><h2 style="margin:0">Calendario de turnos</h2><p class="small muted" style="margin:2px 0 0">${tit.charAt(0).toUpperCase()+tit.slice(1)}</p></div>
@@ -1581,7 +1591,7 @@ function turnosHTML(){
    <div class="tgrid">${['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].map(d=>`<div class="tdh">${d}</div>`).join('')}
    ${L.map(f=>{const d=new Date(f+'T12:00');return `<div class="tday ${f===hoyStr()?'hoy':''} ${mes!=null&&d.getMonth()!==mes?'fuera':''}"><div class="tdn">${d.getDate()}${d.getDate()===1||f===L[0]?' '+d.toLocaleDateString('es-ES',{month:'short'}):''}</div>${FRORD.map(b=>slotHTML(f,b)).join('')}</div>`;}).join('')}</div>
    <div class="tley">${fam.map(n=>`<span><i style="background:${colorDe(n)}"></i>${esc(n)} <span class="muted">${cnt[n]||0}</span></span>`).join('')}</div>
-   ${TC.modo||TC.prev||TC.prevReq?'':`<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn" data-act="tPedir">Solicitar un cambio de turno</button><button class="btn sec" data-act="tManual">Cambiar a mano y proponer</button></div>
+   ${TC.modo||TC.prev||TC.prevReq||(TC.ed&&cambiosDe(TC.ed).length)?'':`<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn" data-act="tSolicitar">Solicitar un cambio de turno</button></div>
    <p class="small muted" style="margin:8px 0 0">Toca un turno para poner quién lo hace. Al poner a alguien de noche, la mañana del día siguiente se le asigna también si está libre.</p>`}
    ${C.length?`<details class="tcambios" ${C.some(c=>c.estado==='pend')?'open':''}><summary><b>Solicitudes de cambio</b> <span class="small muted">${C.filter(c=>c.estado==='pend').length} pendiente${C.filter(c=>c.estado==='pend').length===1?'':'s'}</span></summary>${C.slice(0,20).map(cambioHTML).join('')}</details>`:''}
   </div>`;}
@@ -1589,11 +1599,11 @@ const fTurno=f=>new Date(f+'T12:00').toLocaleDateString('es-ES',{weekday:'short'
 function listaCambios(cs){return cs.map(c=>`<li>${FR[c.b]} del ${fTurno(c.f)}: ${c.de?esc(c.de):'nadie'} → <b>${c.a?esc(c.a):'nadie'}</b></li>`).join('');}
 function cambioHTML(c){const E={pend:['Pendiente','s-inc'],ok:['Aceptado','s-hecha'],no:['Rechazado','s-no'],cancel:['Cancelado','s-pend'],contra:['Con contrapropuesta','s-curso']}[c.estado]||['','']; 
   return `<div class="tcb"><div class="row" style="justify-content:space-between;gap:8px"><div><b>${esc(c.by)}</b> pide un cambio · <span class="small muted">${haceTxt(c.ts)}</span></div><span class="chip ${E[1]}">${E[0]}</span></div>
-   ${c.motivo?`<div class="small">Motivo: ${esc(c.motivo)}</div>`:''}<ul class="small">${listaCambios(c.cambios)}</ul>
+   ${c.motivo?`<div class="small">Motivo: ${esc(c.motivo)}</div>`:''}<ul class="small">${listaCambios(c.cambios)}</ul>${c.estado==='pend'?deudasHTML(c.cambios):''}
    <div class="small muted">${(c.afect||[]).map(n=>`${esc(n)}: ${(c.resp||{})[n]==='ok'?'acepta':(c.resp||{})[n]==='no'?'rechaza':'sin responder'}`).join(' · ')}</div>
    ${c.ref?`<div class="small muted">Contrapropuesta a una solicitud de ${esc((A(c.ref)||{}).by||'')}</div>`:''}
    <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap">${c.estado==='pend'?`<button class="btn small sec" data-act="tVerReq" data-id="${c.id}">Ver cómo queda</button>`:''}${meToca(c)?`<button class="btn small" data-act="tResp" data-id="${c.id}" data-r="ok">Aceptar</button><button class="btn small danger" data-act="tResp" data-id="${c.id}" data-r="no">Rechazar</button><button class="btn small sec" data-act="tContra" data-id="${c.id}">Proponer otra forma</button>`:''}</div>
-   ${c.by===persona&&c.estado==='pend'?`<button class="btn small ghost" style="margin-top:6px" data-act="tAnular" data-id="${c.id}">Anular solicitud</button>`:''}</div>`;}
+   ${c.by===persona&&c.estado==='pend'?`<button class="btn small ghost" style="margin-top:6px" data-act="tAnular" data-id="${c.id}">Anular solicitud</button>`:''}${c.estado!=='pend'?`<button class="btn small ghost" style="margin-top:6px" data-act="tBorrarSol" data-id="${c.id}">Borrar del registro</button>`:''}</div>`;}
 function proponerTurnos(R,S){
   const fam=(perfil().familiares||[]).filter(n=>n!==R),hoy=hoyStr();
   const base=S.map(k=>{const [f,b]=k.split(':');return {f,b};}).sort((a,c)=>a.f<c.f?-1:a.f>c.f?1:FRORD.indexOf(c.b)-FRORD.indexOf(a.b));
@@ -1631,7 +1641,7 @@ function enviarCambio(cambios){const mot=(($('#tMotivo')||{}).value||TC.motivo||
   TC={...TC,modo:null,sel:[],draft:{},prev:null,prevReq:null,contra:null,opts:null,motivo:''};$('#layer').innerHTML='';toast('Solicitud enviada');render();}
 function aplicarCambio(cambios){cambios.forEach(c=>setA('tn:'+c.f+':'+c.b,{q:c.a||'',by:persona,ts:Date.now()}));}
 function revisarCambios(){if(!persona||view==='run'||$('#layer').innerHTML)return;const c=cambiosPend().find(x=>meToca(x)&&!sessionStorage.getItem('cbvisto_'+x.id));if(!c)return;sessionStorage.setItem('cbvisto_'+c.id,'1');
-  $('#layer').innerHTML=`<div class="modal"><div class="card"><h2 style="margin-top:0">Solicitud de cambio de turno</h2><p><b>${esc(c.by)}</b> ha solicitado un cambio de turno${c.motivo?` por el motivo: <i>${esc(c.motivo)}</i>`:''}.</p><ul>${listaCambios(c.cambios)}</ul>
+  $('#layer').innerHTML=`<div class="modal"><div class="card"><h2 style="margin-top:0">Solicitud de cambio de turno</h2><p><b>${esc(c.by)}</b> ha solicitado un cambio de turno${c.motivo?` por el motivo: <i>${esc(c.motivo)}</i>`:''}.</p><ul>${listaCambios(c.cambios)}</ul>${deudasHTML(c.cambios)}
    <div class="grid" style="gap:10px"><button class="btn big" data-act="tResp" data-id="${c.id}" data-r="ok">Aceptar</button><button class="btn big danger" data-act="tResp" data-id="${c.id}" data-r="no">Rechazar</button><button class="btn sec" data-act="tVerReq" data-id="${c.id}">Ver cómo queda en el calendario</button><button class="btn sec" data-act="tContra" data-id="${c.id}">Proponer otra forma</button><button class="btn ghost" data-act="cerrarModal">Más tarde</button></div></div></div>`;}
 
 /* ---------- Sesiones de mañana (hasta las 15:00) y tarde (hasta las 23:00) ---------- */
@@ -2608,7 +2618,7 @@ function reducir(file,max){return new Promise((res,rej)=>{const img=new Image();
 /* ---------------- Acciones ---------------- */
 let fotoId=null;
 const ACT={
- go:d=>{$('#layer').innerHTML='';if(view==='ajustes'&&d.v!=='ajustes')PD=null;
+ go:d=>{$('#layer').innerHTML='';if(view==='equipo'&&d.v!=='equipo'&&TC.ed&&cambiosDe(TC.ed).length&&!d.forzar){preguntar('Tienes cambios sin guardar en el calendario','',[['Guardar',()=>{ACT.tGuardar();ACT.go({...d,forzar:1});}],['Descartar',()=>{TC.ed={};ACT.go({...d,forzar:1});},'sec'],['Seguir en el calendario',null,'ghost']]);return;}if(view==='ajustes'&&d.v!=='ajustes')PD=null;
    if(view==='run'&&run&&run.practica){clearInterval(tickT);run=null;view=d.v;render();return;}
    if(view==='run'){preguntar('¿Salir del ejercicio?','',[
      ['Salir y guardar lo hecho',()=>{cerrarRun(true);view=d.v;render();}],
@@ -2654,10 +2664,18 @@ const ACT={
    if(TC.prev)return;
    const fam=perfil().familiares||[];const cur=tnVer(k);
    preguntar(FR[b]+' · '+fTurno(f),TC.modo==='manual'?'¿Quién haría este turno en tu propuesta?':'¿Quién hace este turno?',[...fam.map(n=>[n+(n===cur?' ✓':''),()=>{
-       if(TC.modo==='manual'){TC.draft[k]=n;}else{setA('tn:'+k,{q:n,by:persona,ts:Date.now()});if(b==='n'){const m=addD(f,1)+':m';if(!tnQ(m))setA('tn:'+m,{q:n,by:persona,ts:Date.now()});}}render();},n===cur?'':'sec']),
-     ['Dejar vacío',()=>{if(TC.modo==='manual')TC.draft[k]='';else setA('tn:'+k,{q:'',by:persona,ts:Date.now()});render();},'ghost'],['Cancelar',null,'ghost']]);},
- tPedir:()=>{if(!persona){pedirPersona(()=>ACT.tPedir());return;}TC.modo='pedir';TC.sel=[];render();},
- tManual:()=>{if(!persona){pedirPersona(()=>ACT.tManual());return;}TC.modo='manual';TC.draft={};render();},
+       const B=TC.modo==='manual'?TC.draft:(TC.ed=TC.ed||{});B[k]=n;if(b==='n'){const m=addD(f,1)+':m';if(!(m in B?B[m]:tnQ(m)))B[m]=n;}render();},n===cur?'':'sec']),
+     ['Dejar vacío',()=>{const B=TC.modo==='manual'?TC.draft:(TC.ed=TC.ed||{});B[k]='';render();},'ghost'],['Cancelar',null,'ghost']]);},
+ tSolicitar:()=>{if(!persona){pedirPersona(()=>ACT.tSolicitar());return;}
+   $('#layer').innerHTML=`<div class="modal"><div class="card"><h2 style="margin-top:0">Solicitar un cambio de turno</h2><p class="small muted">Elige cómo quieres hacerlo. En los dos casos se envía como propuesta y los afectados la aceptan o la rechazan.</p>
+    <div class="grid" style="gap:10px"><button class="btn big" data-act="tPedir"><span style="display:block">Generar propuestas</span><span class="small" style="font-weight:500;opacity:.85">Señalas los turnos que quieres cambiar y la app te propone opciones</span></button>
+    <button class="btn big sec" data-act="tManual"><span style="display:block">Cambiar a mano y proponer</span><span class="small" style="font-weight:500;opacity:.85">Mueves tú los turnos y ves quién debe turnos a quién</span></button>
+    <button class="btn ghost" data-act="cerrarModal">Cancelar</button></div></div></div>`;},
+ tGuardar:()=>{const C=cambiosDe(TC.ed||{});C.forEach(c=>setA('tn:'+c.f+':'+c.b,{q:c.a,by:persona,ts:Date.now()}));TC.ed={};toast(C.length+' cambio'+(C.length>1?'s':'')+' guardado'+(C.length>1?'s':''));render();},
+ tDescartar:()=>{TC.ed={};render();},
+ tBorrarSol:d=>preguntar('¿Borrar esta solicitud?','Se quita del registro para todos.',[['Sí, borrar',()=>{const c=A(d.id);if(c)setA(d.id,{...c,del:true});render();}],['Cancelar',null,'ghost']]),
+ tPedir:()=>{$('#layer').innerHTML='';if(!persona){pedirPersona(()=>ACT.tPedir());return;}TC.modo='pedir';TC.sel=[];render();},
+ tManual:()=>{$('#layer').innerHTML='';if(!persona){pedirPersona(()=>ACT.tManual());return;}TC.modo='manual';TC.draft={};render();},
  tCancelar:()=>{TC={...TC,modo:null,sel:[],draft:{},prev:null,prevReq:null,contra:null,opts:null};$('#layer').innerHTML='';render();},
  tProponer:()=>{modalOpciones();},
  tPrev:d=>{TC.motivo=(($('#tMotivo')||{}).value||'');TC.prev=TC.opts[+d.i].cambios;TC.prevI=+d.i;TC.modo=null;$('#layer').innerHTML='';render();},
@@ -2809,7 +2827,7 @@ function tiempoReal(){
 /* App instalable (icono en el móvil, la tablet o el PC) */
 let instalarEvt=null;
 const esApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-const APP_VERSION='v48';
+const APP_VERSION='v49';
 if('serviceWorker' in navigator&&location.protocol==='https:'){
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
     const buscar=()=>reg.update().catch(()=>{});
