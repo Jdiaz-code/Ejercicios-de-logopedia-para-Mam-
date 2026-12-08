@@ -389,6 +389,15 @@ nav.bottom{display:none}
 .probarbtn b{display:block;font-size:.9rem}.probarbtn span{font-size:.72rem;opacity:.8}.probarbtn:hover{background:#fff1c2}.probarbtn.cont{background:#fffcf0}
 .practica-bar.pplan{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#fff8dc;border-color:#ecd892}.practica-bar.pplan .btn{margin:0}
 @media(max-width:560px){.actgrid{grid-template-columns:1fr}.actside{flex-direction:row;border-left:none;border-top:1px dashed #e6dcc0;padding:8px 0 0}.probarbtn{flex:1}}
+.progsec{margin:0 0 14px}
+.indice .ibig{width:110px;height:110px;border-radius:50%;display:grid;place-items:center;font-size:2.6rem;font-weight:900;color:#fff;background:var(--c);box-shadow:0 8px 22px rgba(0,0,0,.15);position:relative}.indice .ibig span{position:absolute;bottom:14px;font-size:1rem}
+.iarea{display:grid;grid-template-columns:200px 1fr 40px;gap:10px;align-items:center;margin:4px 0;font-size:.92rem}.iarea .mbar2{margin:0}.iarea b{text-align:right}
+@media(max-width:560px){.iarea{grid-template-columns:1fr 34px}.iarea .mbar2{grid-column:1/3;order:3}}
+.prbtoca{background:#f1eee8;border-radius:10px;padding:10px 12px}.prbtoca.si{background:#e6eefb;border:1.5px solid #8aa9d8}
+.prbaviso{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#e6eefb;border:1.5px solid #8aa9d8;border-radius:14px;padding:10px 14px;margin-bottom:14px}.prbaviso .btn{margin:0}
+.prbg{width:100%;height:auto;max-height:240px}.prbt td,.prbt th{text-align:center}.prbt td:first-child{text-align:left}
+.nofotoB{display:grid;place-items:center;width:100%;height:100%;color:#2e8b57;font-weight:800;font-size:.8rem;border:2px dashed #9cc9b4;border-radius:10px;background:#f3faf6}
+.btn:disabled{opacity:.45;cursor:not-allowed}
 </style>
 </head>
 <body>
@@ -1408,7 +1417,7 @@ const NAV_LAT=[['pruebas','','Modo pruebas']];
 if(window.ICO_EQ)ICO.equipo=ICO_EQ;
 const NAV=[['inicio','','Inicio'],['equipo','','Equipo'],['semana','','Semana'],['ejercicios','','Catálogo'],['progreso','','Progreso'],['medicinas','','Medicinas'],['saber','','Saber más'],['ajustes','','Ajustes']];
 function paintNav(){
-  const on=v=>view===v||(view==='dia'&&v==='progreso')||(view==='detalle'&&v===(detDesde==='cat'?'ejercicios':'inicio'))||(view==='run'&&v==='ejercicios');
+  const on=v=>view===v||((view==='dia'||view==='prueba')&&v==='progreso')||(view==='detalle'&&v===(detDesde==='cat'?'ejercicios':'inicio'))||(view==='run'&&v==='ejercicios');
   const ic=(v,i)=>ICO[v]?`<img class="nico" src="${ICO[v]}" alt="">`:i;
   const nv=nuevosEv()+nuevosChat()+nuevasNotas()+cambiosPend().filter(meToca).length, bd=v=>v==='equipo'&&nv?`<span class="navbadge">${nv}</span>`:'';
   $('#sideNav').innerHTML=`<div class="brand">Hablamos</div>`+NAV.map(([v,i,t])=>`<button class="${on(v)?'on':''}" data-act="go" data-v="${v}">${ic(v,i)}<span style="flex:1">${v==='ejercicios'?'Catálogo de ejercicios':v==='semana'?'Plan semanal':v==='saber'?'Saber más sobre la afasia':t}</span>${bd(v)}</button>`).join('')+'<div style="border-top:1px solid #ffffff33;margin:10px 6px"></div>'+NAV_LAT.map(([v,i,t])=>`<button class="${on(v)?'on':''}" data-act="go" data-v="${v}">${ic(v,i)}${t}</button>`).join('');
@@ -1440,6 +1449,7 @@ function render(){
   else if(view==='fin')m.innerHTML=top+vFin();
   else if(view==='progreso')m.innerHTML=top+vProgreso();
   else if(view==='dia')m.innerHTML=top+vDia(diaF);
+  else if(view==='prueba')m.innerHTML=top+vPrueba();
   else if(view==='ajustes')m.innerHTML=top+vAjustes();
   else if(view==='pruebas')m.innerHTML=top+vPruebas();
   else if(view==='equipo')m.innerHTML=top+vEquipo();
@@ -1560,6 +1570,77 @@ function terapiaHTML(conBoton){const f=perfil().inicioTerapia;
   const d0=new Date(f+'T00:00'),h=new Date();h.setHours(0,0,0,0);const n=Math.round((h-d0)/864e5)+1, sem=Math.floor((n-1)/7)+1;
   return n<1?`<div class="terapia">La terapia empieza el <b>${fLarga(f,true)}</b></div>`
    :`<div class="terapia">Terapia iniciada el <b>${fLarga(f,true)}</b> · <b>día ${n}</b> · semana ${sem}</div>`;}
+/* ---------------- Índice global por áreas ---------------- */
+const AREAS=[['palabras','Encontrar palabras',.4,['nombrar','rasgos','familia','frases','completar']],['comp','Comprensión',.3,['senalar','ordenes','leer']],['conv','Frases y conversación',.2,['conversacion','categorias']],['escr','Escritura',.1,['escribir']]];
+const LVMULT=[1,1.15,1.3,1.45];
+function notaR(r){if(!r||r.det&&r.det.abandono&&!r.total)return null;const ex=r.ejercicio,d=r.det||{};let s;
+  if(ex==='categorias'){const n=d.ncat||2;s=Math.min(1,(r.extra||0)/(10*n));}
+  else if(ex==='conversacion'){if(!r.total)return null;s=r.ok/r.total;}
+  else{if(!r.total)return null;const p=(r.ok+0.5*(r.pista||0))/r.total;s=p;
+    if((ex==='nombrar'||ex==='familia')&&Array.isArray(d.pz)&&d.pz.length){const V=d.pz.map(([res,n])=>res==='fallo'?0:res==='ok'&&!n?1:[1,.75,.5,.25,0][Math.min(4,n||1)]);s=V.reduce((a,b)=>a+b,0)/V.length;}
+    if(ex==='rasgos'&&Array.isArray(d.rq)&&d.rq.length){const V=d.rq.map(([res,q])=>(q+(res==='ok'?1:res==='pista'?.5:0))/6);s=V.reduce((a,b)=>a+b,0)/V.length;}
+    if(ex==='senalar'||ex==='leer'){const k=(ex==='senalar'?[2,3,4,4]:[2,2,3,4])[r.nivel||0];s=Math.max(0,(p-1/k)/(1-1/k));}}
+  const nl=(EXM[ex]&&EXM[ex].lv.length)||1;if(nl>1)s=Math.min(1,s*LVMULT[Math.min(3,r.nivel||0)]);return s;}
+function indiceEn(desde,hasta){const R=DB.resultados.filter(r=>r.fecha>=desde&&r.fecha<=hasta);const A={};
+  AREAS.forEach(([k,n,w,exs])=>{const pe=exs.map(ex=>{const v=R.filter(r=>r.ejercicio===ex).map(notaR).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null;}).filter(x=>x!=null);
+    A[k]=pe.length?100*pe.reduce((a,b)=>a+b,0)/pe.length:null;});
+  const av=AREAS.filter(([k])=>A[k]!=null),W=av.reduce((a,x)=>a+x[2],0);const g=W?av.reduce((a,[k,,w])=>a+A[k]*w,0)/W:null;
+  return {A,g,n:R.length};}
+function indiceHTML(){const hoy=hoyStr(),d7=addD(hoy,-6),p1=addD(hoy,-13),p0=addD(hoy,-7);const I=indiceEn(d7,hoy),P=indiceEn(p1,p0);
+  if(I.g==null)return '';const dif=P.g!=null?I.g-P.g:null;const tend=dif==null?['','Sin semana anterior para comparar']:dif>=5?['▲','Mejor que la semana anterior']:dif<=-5?['▼','Peor que la semana anterior']:['=','Estable respecto a la semana anterior'];
+  return `<div class="card indice"><div class="row" style="gap:18px;align-items:center;flex-wrap:wrap"><div class="ibig" style="--c:${colPct(I.g/100)}">${Math.round(I.g)}<span>${tend[0]}</span></div>
+   <div style="flex:1;min-width:220px"><h2 style="margin:0">Índice global</h2><p class="small muted" style="margin:2px 0 6px">Últimos 7 días · ${tend[1]}${dif!=null?` (${dif>0?'+':''}${Math.round(dif)})`:''}</p>
+   ${AREAS.map(([k,n,w])=>{const v=I.A[k];return `<div class="iarea"><span>${n} <span class="muted small">${Math.round(w*100)} %</span></span><div class="mbar2"><div class="fill" style="width:${v??0}%;background:${v==null?'#ccc':colPct(v/100)}"></div></div><b>${v==null?'—':Math.round(v)}</b></div>`;}).join('')}</div></div>
+   <details class="metainfo"><summary>Cómo se calcula</summary><ul class="small">
+    <li>Cada ejercicio se puntúa de 0 a 100. En los de elegir (Señalar, Leer) se descuenta lo que se acertaría por azar. En Nombrar y ¿Quién es? las ayudas valen según cuántas pistas necesitó: sola 1, tras la pista 1 0,75, tras la 2 0,5, tras la 3 0,25. Rasgos vale 6 puntos por objeto: 5 preguntas y el nombre. Categorías: palabras respecto a una meta de 10 por minuto. Los niveles altos valen más (×1,15, ×1,3…).</li>
+    <li>Los ejercicios se agrupan en 4 áreas con el peso que se ve. Dentro de cada área todos los ejercicios cuentan igual, tengan más o menos intentos. Series automáticas no cuenta: es el calentamiento.</li>
+    <li>Se usa la media de los últimos 7 días, así no cambia según qué ejercicios tocaron hoy. Solo se marca ▲ o ▼ si la diferencia con la semana anterior es de 5 puntos o más.</li>
+    <li>Es orientativo: la medida más fiable es la <b>prueba de control</b> semanal.</li></ul></details></div>`;}
+
+/* ---------------- Prueba de control semanal ---------------- */
+const PRB_A=['cuchara','llave','reloj','silla','zapato','tijeras','platano','queso','caballo','arbol'];
+const PRB_C=['tenedor','taza','gafas','cama','camisa','paraguas','manzana','huevo','gato','coche'];
+const PRB_B=[['sartén','cocina'],['colador','cocina'],['escoba','casa'],['almohada','casa'],['bufanda','ropa'],['guante','ropa'],['pimiento','comida'],['cebolla','comida'],['conejo','animales'],['oveja','animales']].map(([w,c])=>({id:'pb_'+slug(w),w,cat:c,e:''}));
+let PR=null;
+const prbA=()=>{const L=A('prbA');return (Array.isArray(L)?L:PRB_A).map(id=>objetos().find(o=>o.id===id)).filter(Boolean);};
+const prbC=()=>{const L=A('prbC');return (Array.isArray(L)?L:PRB_C).map(id=>objetos().find(o=>o.id===id)).filter(Boolean);};
+const prbB=()=>{const L=A('prbB');return Array.isArray(L)?L:PRB_B;};
+const tieneFoto=id=>!!((A('fotos')||{})[id]||((A('galeria')||{})[id]||[]).length);
+function pruebas(){return Object.entries(DB.ajustes).filter(([k,x])=>k.startsWith('prb:')&&x&&x.v&&!x.v.del).map(([k,x])=>({id:k,...x.v})).sort((a,b)=>a.ts-b.ts);}
+function prbToca(){const P=pruebas();if(!P.length)return {toca:true,txt:'Hay que hacer la primera prueba (la base)'};
+  const ult=P[P.length-1],dias=(Date.now()-ult.ts)/864e5;
+  if(P.length===1)return dias>=2?{toca:true,txt:'Toca la segunda prueba de base'}:{toca:false,txt:'La segunda prueba de base, a partir del '+new Date(ult.ts+2*864e5).toLocaleDateString('es-ES',{weekday:'long',day:'numeric'})};
+  return dias>=7?{toca:true,txt:'Toca la prueba de control de esta semana'}:{toca:false,txt:'La próxima, a partir del '+new Date(ult.ts+7*864e5).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'})};}
+function grafPrb(P){if(P.length<1)return '';const W=640,H=200,pl=34,pr=10,pt=10,pb=26,n=P.length,x=i=>pl+(n===1?(W-pl-pr)/2:i*(W-pl-pr)/(n-1)),y=v=>pt+(H-pt-pb)*(1-v/100);
+  const S=[['A','Practicadas','#2e8b57'],['B','No practicadas','#3b6fb6'],['C','Comprensión','#b5527d']];
+  return `<svg viewBox="0 0 ${W} ${H}" class="prbg">${[0,25,50,75,100].map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="#eee"/><text x="${pl-6}" y="${y(v)+4}" font-size="10" text-anchor="end" fill="#888">${v}</text>`).join('')}
+   ${P.map((p,i)=>`<text x="${x(i)}" y="${H-8}" font-size="10" text-anchor="middle" fill="#666">${new Date(p.ts).toLocaleDateString('es-ES',{day:'numeric',month:'numeric'})}</text>`).join('')}
+   ${S.map(([k,,c])=>{const pts=P.map((p,i)=>p[k]&&p[k].n?[x(i),y(100*p[k].ok/p[k].n)]:null).filter(Boolean);return `<polyline fill="none" stroke="${c}" stroke-width="3" points="${pts.map(q=>q.join(',')).join(' ')}"/>${pts.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="4" fill="${c}"/>`).join('')}`;}).join('')}</svg>
+   <div class="tley">${S.map(([,t,c])=>`<span><i style="background:${c}"></i>${t}</span>`).join('')}</div>`;}
+function lecturaPrb(P){if(P.length<3)return '<p class="small muted">Con las 2 pruebas de base y al menos 2 semanas más se podrá decir si hay mejora real.</p>';
+  const base=k=>(P[0][k].ok+P[1][k].ok)/2,u=P.slice(-2);const txt=[['A','las palabras practicadas'],['B','las palabras no practicadas'],['C','la comprensión']].map(([k,t])=>{if(u.length<2||P.length<4)return null;const b=base(k);const up=u.every(p=>p[k].ok>=b+2),dn=u.every(p=>p[k].ok<=b-2);return up?`<li><b>Mejora en ${t}</b> (las 2 últimas pruebas, 2 o más aciertos por encima de la base).</li>`:dn?`<li><b>Bajada en ${t}</b>: comentadlo con la logopeda.</li>`:`<li>Estable en ${t}.</li>`;}).filter(Boolean);
+  return txt.length?`<ul class="small">${txt.join('')}</ul><p class="small muted">Si mejoran las no practicadas, está recuperando lenguaje, no solo aprendiéndose las fotos: es la mejor señal.</p>`:'<p class="small muted">Hace falta una prueba más para poder comparar.</p>';}
+function vControl(){const P=pruebas(),T=prbToca(),B=prbB(),sinF=B.filter(b=>!tieneFoto(b.id));
+  const fila=p=>`<tr><td>${new Date(p.ts).toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'})}${P.indexOf(p)<2?' <span class="edtag">base</span>':''}</td><td>${esc(p.by||'')}</td>${['A','B','C'].map(k=>`<td><b>${p[k].ok}</b>/${p[k].n}</td>`).join('')}<td><button class="lnk" data-act="prbDel" data-id="${p.id}">borrar</button></td></tr>`;
+  return `<div class="card"><h2 style="margin-top:0">Prueba de control semanal</h2>
+   <p class="small">Es la medida más fiable de si mejora. Se hace <b>una vez a la semana</b>, aparte de las sesiones, en unos 10 minutos: siempre las mismas palabras, <b>sin pistas ni correcciones</b>. Si no lo dice en unos 10 segundos, es fallo. Las 2 primeras pruebas son la base (con 2–3 días entre ellas). Mejor no hacerla justo después de una sesión.</p>
+   <ul class="small"><li><b>A · Practicadas:</b> 10 objetos que salen en los ejercicios.</li><li><b>B · No practicadas:</b> 10 palabras que no salen nunca en los ejercicios.</li><li><b>C · Comprensión:</b> «¿Dónde está…?» con 4 fotos, 10 objetos.</li></ul>
+   <div class="prbtoca ${T.toca?'si':''}">${T.toca?'<b>'+T.txt+'</b>':T.txt}</div>
+   ${sinF.length?`<div class="aviso-ayer" style="margin-top:10px"><b>Faltan fotos para la parte B:</b> ${sinF.map(b=>esc(b.w)).join(', ')}. Súbelas abajo en «Palabras de la prueba».</div>`:''}
+   <button class="btn big" style="margin-top:12px" data-act="prbEmpezar" ${sinF.length?'disabled':''}>Hacer la prueba ahora</button></div>
+   ${P.length?`<div class="card"><h2 style="margin-top:0">Evolución</h2>${grafPrb(P)}${lecturaPrb(P)}<div class="scroll"><table class="prbt"><tr><th>Fecha</th><th>Quién</th><th>A Practicadas</th><th>B No practicadas</th><th>C Comprensión</th><th></th></tr>${P.slice().reverse().map(fila).join('')}</table></div></div>`:''}
+   <div class="card"><details class="edlist" ${window.__prbEd?'open':''}><summary><b>Palabras de la prueba</b> <span class="small muted">(editables)</span></summary>
+    <p class="small muted">Para que las pruebas se puedan comparar, cambiad las palabras solo antes de empezar o si una foto no sirve. Las de la parte B no salen nunca en los ejercicios.</p>
+    <h3>B · No practicadas</h3><div class="objgrid">${B.map((b,i)=>`<div class="objt on"><button class="objpic" data-act="foto" data-id="${b.id}">${tieneFoto(b.id)?picHTML(b.id,''):'<span class="nofotoB">＋ Subir foto</span>'}</button><div class="objn">${esc(b.w)}</div><div class="objb"><button class="lnk" data-act="foto" data-id="${b.id}">fotos</button> · <button class="lnk" data-act="prbBDel" data-i="${i}">quitar</button></div></div>`).join('')}</div>
+    <div class="edadd"><input id="prbBw" placeholder="Nueva palabra no practicada"><input id="prbBc" placeholder="Categoría"><button class="btn small" data-act="prbBAdd">Añadir</button></div>
+    ${[['A','prbA','A · Practicadas (nombrar)'],['C','prbC','C · Comprensión (señalar)']].map(([k,key,t])=>{const sel=(k==='A'?prbA():prbC()).map(o=>o.id);return `<h3>${t} <span class="small muted">${sel.length} elegidas</span></h3><div class="objgrid">${objetos().map(o=>`<div class="objt ${sel.includes(o.id)?'on':''}"><button class="objpic" data-act="prbTog" data-k="${key}" data-o="${o.id}">${picHTML(o.id,'')}<span class="objck">${sel.includes(o.id)?'✓':''}</span></button><div class="objn">${esc(o.w)}</div></div>`).join('')}</div>`;}).join('')}
+   </details></div>`;}
+function vPrueba(){const t=PR.items[PR.i],N=PR.items.length;
+  const head=`<div class="practica-bar pplan" style="background:#eef3fb;border-color:#b9cbe8"><div><b>Prueba de control</b> · ${PR.i+1} de ${N} · sin pistas ni correcciones</div><button class="btn small ghost" data-act="prbSalir">Salir sin guardar</button></div>`;
+  if(t.k==='nom')return head+famBox('Señala la foto y pregunta solo: <b>«¿Qué es esto?»</b>. Espera unos 10 segundos. <b>No des pistas ni digas si está bien.</b>')+`<div class="stage"><div class="pic">${picHTML(t.o.id,'')}</div></div>
+    <div class="score" style="grid-template-columns:1fr 1fr"><button class="s-ok" data-act="prbM" data-r="1"><span>✓</span>Lo dice</button><button class="s-ko" data-act="prbM" data-r="0"><span>✕</span>No lo dice</button></div><p class="small muted" style="text-align:center">Respuesta: ${spoil(esc(t.o.w))}</p>`;
+  return head+famBox(`Di en voz alta: <b>«¿Dónde está ${spoil(dondeEsta(t.o.w))}?»</b> y deja que toque una foto. Sin señalar ni ayudar.`)+`<div class="stage"><div class="choices n4">${t.ops.map(o=>`<button class="choice" data-act="prbPick" data-id="${o.id}">${picHTML(o.id,'')}</button>`).join('')}</div></div>`;}
+
 /* ---------------- Turnos (cuadrante) ---------------- */
 const FR={n:'Noche',t:'Tarde',m:'Mañana'}, FRORD=['n','t','m'];
 const PAL=['#2e7d5b','#3b6fb6','#b5527d','#c27c1a','#6d4fb3','#1f8a99','#9a5b2e','#5f7d1f'];
@@ -1809,6 +1890,7 @@ function vInicio(){
   return `${persona?`<h1>Hola, ${esc(persona)} </h1><p class="muted">Hoy practicas con ${esc(p.nombre)} · ${new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'})} · <a href="#" data-act="cambiarPersona">¿No eres ${esc(persona)}?</a></p>`:`<h1>Hola </h1><p class="muted">${new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'})}</p><button class="btn" data-act="cambiarPersona" style="margin-bottom:14px">¿Quién acompaña hoy a ${esc(p.nombre)}?</button>`}
   ${!sb&&CONFIG.SUPABASE_URL?`<div class="aviso-ayer" style="background:#fff8e6;border-color:#e8c56b;color:#5c4400"><b>Sin conexión con la base de datos.</b> Aquí no se ven los registros ni las fotos de la familia. Abre la app desde su dirección web o el icono instalado.</div>`:''}
   ${terapiaHTML(true)}
+  ${perfil().inicioTerapia&&prbToca().toca?`<div class="prbaviso"><div><b>Prueba de control</b> · ${prbToca().txt}. Son unos 10 minutos, aparte de la sesión.</div><button class="btn small" data-act="irControl">Ir a la prueba</button></div>`:''}
   ${ayerHTML()}
   ${metaHTML()}
   <div>${planHTML(plan,true,'Plan de hoy',new Date())}
@@ -2210,6 +2292,9 @@ function guardarRun(){
     run.res=v;total=v.length;}
   const okF=run.res.filter(x=>x==='ok').length,piF=run.res.filter(x=>x==='pista').length,faF=run.res.filter(x=>x==='fallo').length;
   if(run.ex==='familia'){const m={};run.trials.forEach((t,i)=>{if(run.res[i])m[t.f.id]=run.res[i];});det={fam:m};}
+  if(run.ex==='nombrar'||run.ex==='familia'){det={...(det||{}),pz:run.trials.map((t,i)=>run.res[i]?[run.res[i],t.pistas||0]:null).filter(Boolean)};}
+  if(run.ex==='rasgos'){det={...(det||{}),rq:run.trials.map((t,i)=>run.res[i]?[run.res[i],Object.values(t.qs||{}).filter(Boolean).length]:null).filter(Boolean)};}
+  if(run.ex==='categorias'){det={...(det||{}),ncat:run.trials.length};}
   if(run.abandono)det={...(det||{}),abandono:run.abandono};
   const row={id:uid(),sesion_id:ses?ses.id:null,fecha:hoyStr(),ts:Date.now(),persona,ejercicio:run.ex,nivel:run.lv,ok:run.ex==='categorias'?0:okF,pista:piF,fallo:faF,total,extra,segundos:Math.round((Date.now()-run.t0)/1000),det};
   if(run.practica){run.saved=row;return;}
@@ -2385,6 +2470,7 @@ function tablaProg(G,M){
    ${progF.ex==='todos'?exs.map(id=>`<tr><td>${EXM[id].n}</td>${G.map((g,i)=>cel(g.ex[id],id,flecha(G,i,id))).join('')}</tr>`).join(''):''}
   </table></div><p class="small muted">Verde: 80% o más · Amarillo: 60–79% · Rojo: menos del 60%. El cambio compara cada columna con la anterior: es la media de lo que sube o baja cada ejercicio hecho en las dos (cada ejercicio cuenta igual, haya tenido más o menos intentos). Las flechas de cada casilla son la diferencia de ese ejercicio con la vez anterior. Las columnas en rojo son días incompletos o sin práctica.</p>`;
 }
+function secProgHTML(){const T=prbToca();return `<div class="segs progsec"><button class="seg ${progF.sec!=='control'?'on':''}" data-act="pf" data-k="sec" data-v="diario">Ejercicios diarios</button><button class="seg ${progF.sec==='control'?'on':''}" data-act="pf" data-k="sec" data-v="control">Prueba de control${T.toca?' <span class="navbadge" style="position:static">!</span>':''}</button></div>`;}
 function vProgreso(){
   const F=progF, fam=perfil().familiares, M=metricaInfo(), G=gruposProg();
   const vals=G.map(g=>M.v(g)).filter(v=>v!=null);
@@ -2395,7 +2481,8 @@ function vProgreso(){
   const porP=fam.map(f=>{const S=DB.sesiones.filter(s=>s.persona===f);return [f,S.length,Math.round(S.reduce((a,s)=>a+s.segundos,0)/60)];});
   const hist=[...DB.resultados].reverse().slice(0,60);
   const grpNom={sesion:'sesiones',dia:'días',semana:'semanas',mes:'meses'}[F.grp];
-  return `<h1>Progreso</h1>${terapiaHTML()}
+  if(progF.sec==='control')return `<h1>Progreso</h1>${secProgHTML()}${vControl()}`;
+  return `<h1>Progreso</h1>${secProgHTML()}${terapiaHTML()}${indiceHTML()}
   <div class="card">
    <div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2 style="margin-bottom:2px">${M.nom}</h2><p class="small muted" style="margin:0">${M.max===100?'Aciertos más la mitad de las respuestas con pista, sobre el total.':''} ${F.ex==='todos'?'Todos los ejercicios':EXM[F.ex].n} · ${F.per==='todos'?'toda la familia':esc(F.per)} · ${F.n>0?'últimas '+F.n:'todas las'} ${grpNom}</p></div>
     <div class="segs">${opt('vista','tabla','Tabla',F.vista)}${opt('vista','grafica','Gráfica',F.vista)}</div></div>
@@ -2488,13 +2575,13 @@ function registrosCard(){
    <p class="small muted" style="margin-bottom:0">Borrar todo elimina también sesiones, niveles, minutos y logros, y reinicia la terapia. El perfil, la familia y las fotos se mantienen.</p>`:''}</details>`;
 }
 /* ---------- Fotos: catálogo con filtros y galería por elemento ---------- */
-const USOS={obj:['senalar','leer','nombrar','rasgos','escribir'],acc:['frases','conversacion'],esc:['conversacion'],fam:['familia','conversacion'],nieto:['familia','conversacion']};
-const TIPOS={obj:'Objetos',acc:'Acciones',esc:'Escenas de conversación',fam:'Familiares',nieto:'Nietos'};
+const USOS={prueba:[],obj:['senalar','leer','nombrar','rasgos','escribir'],acc:['frases','conversacion'],esc:['conversacion'],fam:['familia','conversacion'],nieto:['familia','conversacion']};
+const TIPOS={prueba:'Prueba de control',obj:'Objetos',acc:'Acciones',esc:'Escenas de conversación',fam:'Familiares',nieto:'Nietos'};
 const CATN={cocina:'Cocina',casa:'Casa',comida:'Comida',ropa:'Ropa',animales:'Animales',calle:'Calle'};
 let FF={q:'',tipo:'todos',ex:'todos',cat:'todas',estado:'todos'};
 function itemsFoto(){
   return [...nietosYFamilia().map(f=>({id:f.id,w:f.nombre,tipo:/niet/.test(f.rel)?'nieto':'fam',cat:f.rel})),
-    ...objetos().map(o=>({id:o.id,w:o.w,tipo:'obj',cat:o.cat||'otros'})),...acciones().map(a=>({id:a.id,w:a.s1,tipo:'acc',cat:'acciones'})),...cont('conv').filter(x=>!acciones().some(a=>a.id===x.id)).map(x=>({id:x.id,w:x.t,tipo:'esc',cat:'escenas'}))]
+    ...objetos().map(o=>({id:o.id,w:o.w,tipo:'obj',cat:o.cat||'otros'})),...prbB().map(b=>({id:b.id,w:b.w,tipo:'prueba',cat:'prueba de control'})),...acciones().map(a=>({id:a.id,w:a.s1,tipo:'acc',cat:'acciones'})),...cont('conv').filter(x=>!acciones().some(a=>a.id===x.id)).map(x=>({id:x.id,w:x.t,tipo:'esc',cat:'escenas'}))]
    .map(x=>({...x,ex:USOS[x.tipo]}));
 }
 function galeria(id){const G=(A('galeria')||{})[id]||[], f=(A('fotos')||{})[id];return [...new Set([...G,...(f?[f]:[])])];}
@@ -2571,7 +2658,7 @@ function vAjustes(){
 }
 /* Editor de fotos: subir, sustituir y ajustar el encuadre al cuadro */
 function srcFoto(id){return (A('fotos')||{})[id]||FOTOS_DATA[id]||'';}
-function nombreFoto(id){const f=nietosYFamilia().find(x=>x.id===id);if(f)return f.nombre;const o=objetos().find(x=>x.id===id);if(o)return o.w;const a=acciones().find(x=>x.id===id);if(a)return a.s1;const c=cont('conv').find(x=>x.id===id);return c?c.t:id;}
+function nombreFoto(id){const f=nietosYFamilia().find(x=>x.id===id);if(f)return f.nombre;const o=objetos().find(x=>x.id===id)||prbB().find(x=>x.id===id);if(o)return o.w;const a=acciones().find(x=>x.id===id);if(a)return a.s1;const c=cont('conv').find(x=>x.id===id);return c?c.t:id;}
 function abrirFoto(id){
   fotoId=id; const sel=(A('fotos')||{})[id]||null, G=galeria(id), it=itemsFoto().find(x=>x.id===id);
   const off=(A('origOff')||{})[id];const opts=[...(FOTOS_DATA[id]&&!off?[{u:FOTOS_DATA[id],orig:true}]:[]),...G.map(u=>({u}))];
@@ -2727,6 +2814,24 @@ const ACT={
  nuevoTipo:d=>{window.__nuevoTipo=d.v;render();},
  tCnt:d=>{TC.cntVis=d.v==='1';render();},
  tFiltro:d=>{TC.filtro=d.v||'';render();},
+ irControl:()=>{progF.sec='control';view='progreso';render();},
+ prbEmpezar:()=>{if(!persona){pedirPersona(()=>ACT.prbEmpezar());return;}const Aa=prbA(),Bb=prbB(),Cc=prbC();const pool=objetos();
+   const nom=shuffle([...Aa.map(o=>({k:'nom',g:'A',o})),...Bb.map(o=>({k:'nom',g:'B',o}))]);
+   const com=shuffle(Cc).map(o=>{let p=pool.filter(x=>x.id!==o.id&&x.cat===o.cat);if(p.length<3)p=pool.filter(x=>x.id!==o.id);return {k:'com',g:'C',o,ops:shuffle([o,...shuffle(p).slice(0,3)])};});
+   PR={items:[...nom,...com],i:0,res:[],t0:Date.now()};view='prueba';render();},
+ prbM:d=>{PR.res[PR.i]=d.r==='1'?1:0;ACT.prbNext();},
+ prbPick:d=>{const t=PR.items[PR.i];PR.res[PR.i]=d.id===t.o.id?1:0;ACT.prbNext();},
+ prbNext:()=>{if(PR.i<PR.items.length-1){PR.i++;render();window.scrollTo(0,0);return;}
+   const sum=g=>{const ix=PR.items.map((t,i)=>t.g===g?i:-1).filter(i=>i>=0);return {ok:ix.reduce((a,i)=>a+(PR.res[i]||0),0),n:ix.length};};
+   const det={};PR.items.forEach((t,i)=>det[t.g+':'+t.o.id]=PR.res[i]);
+   const v={ts:Date.now(),by:persona,A:sum('A'),B:sum('B'),C:sum('C'),det,seg:Math.round((Date.now()-PR.t0)/1000)};
+   if(!PRUEBAS)setA('prb:'+Date.now().toString(36),v);PR=null;progF.sec='control';view='progreso';render();
+   preguntar('Prueba guardada',`Practicadas: ${v.A.ok}/${v.A.n} · No practicadas: ${v.B.ok}/${v.B.n} · Comprensión: ${v.C.ok}/${v.C.n}${PRUEBAS?' (modo pruebas: no se guarda)':''}`,[['Vale',null]]);},
+ prbSalir:()=>preguntar('¿Salir de la prueba?','No se guarda nada.',[['Sí, salir',()=>{PR=null;view='progreso';render();}],['Seguir',null,'ghost']]),
+ prbDel:d=>preguntar('¿Borrar esta prueba?','',[['Sí, borrar',()=>{setA(d.id,{...A(d.id),del:true});render();}],['Cancelar',null,'ghost']]),
+ prbTog:d=>{window.__prbEd=true;const L=(d.k==='prbA'?prbA():prbC()).map(o=>o.id);const i=L.indexOf(d.o);if(i>=0)L.splice(i,1);else L.push(d.o);setA(d.k,L);render();},
+ prbBDel:d=>{window.__prbEd=true;const L=[...prbB()];L.splice(+d.i,1);setA('prbB',L);render();},
+ prbBAdd:()=>{window.__prbEd=true;const w=(($('#prbBw')||{}).value||'').trim().toLowerCase();if(!w)return toast('Escribe la palabra');const c=(($('#prbBc')||{}).value||'').trim().toLowerCase()||'otros';const id='pb_'+slug(w);if(prbB().some(b=>b.id===id))return toast('Ya está');setA('prbB',[...prbB(),{id,w,cat:c,e:''}]);render();fotoId=id;setTimeout(()=>$('#fileFoto').click(),60);},
  fotoNav:d=>{const t=run.trials[run.i];t.gi=((t.gi||0)+Number(d.v)+1000)%1000;render();},
  pista:()=>{run.trials[run.i].pistas++;render();},
  nombrado:()=>{flashResp();mark(run.trials[run.i].pistas?'pista':'ok');},
@@ -2853,7 +2958,7 @@ function tiempoReal(){
 /* App instalable (icono en el móvil, la tablet o el PC) */
 let instalarEvt=null;
 const esApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-const APP_VERSION='v52';
+const APP_VERSION='v53';
 if('serviceWorker' in navigator&&location.protocol==='https:'){
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
     const buscar=()=>reg.update().catch(()=>{});
