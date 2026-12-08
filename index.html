@@ -383,6 +383,12 @@ nav.bottom{display:none}
 .tcnt{width:auto;margin-top:12px;font-size:.9rem;border-collapse:collapse}.tcnt th,.tcnt td{padding:4px 12px;text-align:center;border-bottom:1px solid #ece6da}.tcnt td:first-child{text-align:left}.tcnt i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .tcmp{border-radius:14px;padding:10px;margin-top:12px}.tcmp.con{border:3px solid #e0a526;background:#fffaeb}.tcmp.sin{border:3px solid #b7c0bc;background:#f3f4f3}
 .tcmph{font-size:1.05rem;margin:0 0 2px 4px}.tcmp.con .tcmph{color:#7a5800}.tcmp.sin .tcmph{color:#4b5a54}.tcmp .tgrid{margin-top:6px}
+.actgrid{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:stretch}.actmain{min-width:0}
+.actside{display:flex;flex-direction:column;gap:6px;justify-content:center;border-left:1px dashed #e6dcc0;padding-left:12px}
+.probarbtn{border:1px solid #ecd892;background:#fff8dc;color:#6e5410;border-radius:10px;padding:6px 12px;cursor:pointer;text-align:center;line-height:1.15;min-width:118px;font:inherit}
+.probarbtn b{display:block;font-size:.9rem}.probarbtn span{font-size:.72rem;opacity:.8}.probarbtn:hover{background:#fff1c2}.probarbtn.cont{background:#fffcf0}
+.practica-bar.pplan{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#fff8dc;border-color:#ecd892}.practica-bar.pplan .btn{margin:0}
+@media(max-width:560px){.actgrid{grid-template-columns:1fr}.actside{flex-direction:row;border-left:none;border-top:1px dashed #e6dcc0;padding:8px 0 0}.probarbtn{flex:1}}
 </style>
 </head>
 <body>
@@ -1402,7 +1408,7 @@ const NAV_LAT=[['pruebas','','Modo pruebas']];
 if(window.ICO_EQ)ICO.equipo=ICO_EQ;
 const NAV=[['inicio','','Inicio'],['equipo','','Equipo'],['semana','','Semana'],['ejercicios','','Catálogo'],['progreso','','Progreso'],['medicinas','','Medicinas'],['saber','','Saber más'],['ajustes','','Ajustes']];
 function paintNav(){
-  const on=v=>view===v||(view==='dia'&&v==='progreso')||(view==='detalle'&&v==='ejercicios')||(view==='run'&&v==='ejercicios');
+  const on=v=>view===v||(view==='dia'&&v==='progreso')||(view==='detalle'&&v===(detDesde==='cat'?'ejercicios':'inicio'))||(view==='run'&&v==='ejercicios');
   const ic=(v,i)=>ICO[v]?`<img class="nico" src="${ICO[v]}" alt="">`:i;
   const nv=nuevosEv()+nuevosChat()+nuevasNotas()+cambiosPend().filter(meToca).length, bd=v=>v==='equipo'&&nv?`<span class="navbadge">${nv}</span>`:'';
   $('#sideNav').innerHTML=`<div class="brand">Hablamos</div>`+NAV.map(([v,i,t])=>`<button class="${on(v)?'on':''}" data-act="go" data-v="${v}">${ic(v,i)}<span style="flex:1">${v==='ejercicios'?'Catálogo de ejercicios':v==='semana'?'Plan semanal':v==='saber'?'Saber más sobre la afasia':t}</span>${bd(v)}</button>`).join('')+'<div style="border-top:1px solid #ffffff33;margin:10px 6px"></div>'+NAV_LAT.map(([v,i,t])=>`<button class="${on(v)?'on':''}" data-act="go" data-v="${v}">${ic(v,i)}${t}</button>`).join('');
@@ -1473,11 +1479,12 @@ function hechoTxt(id){const h=hoyStr();const L=DB.resultados.filter(r=>r.fecha==
 let __pl=null;
 const minEx=(id,pl)=>{const l=[...pl.man,...pl.tar];return Math.max(3,Math.round(minDia()*MIN[id]/(l.reduce((a,x)=>a+MIN[x],0)||1)));};
 function actHTML(id,hoy,i){const e=EXM[id],r=RESUMEN[id],n=hoy?hechoHoy(id):0;
-  return `<div class="act ${n?'hecha':''}"><div class="row" style="gap:12px;align-items:center;flex-wrap:nowrap"><div style="flex:1">
+  return `<div class="act ${n?'hecha':''}"><div class="actgrid"><div class="actmain"><div class="row" style="gap:12px;align-items:center;flex-wrap:nowrap"><div style="flex:1">
    <div class="t">${i}. ${e.n} <span class="tag">${__pl?minEx(id,__pl):MIN[id]} min</span> ${n?'<span class="tag" style="background:var(--okSoft);color:var(--ok)">Hecho</span>':''}</div></div></div>
    ${hoy?hechoTxt(id):''}
    <details class="info"><summary>Información</summary><div class="info-body"><p><b>Qué se hace:</b> ${r[0]}</p><p><b>Para qué sirve:</b> ${r[1]}</p></div></details>
-   <div class="row" style="margin-top:10px">${hoy?`<button class="btn small" data-act="start" data-id="${id}">${n?'Repetir':'Empezar'}</button>`:''}<button class="btn small ghost" data-act="detalle" data-id="${id}" data-from="plan">Cómo se hace</button></div></div>`;}
+   <div class="row" style="margin-top:10px">${hoy?`<button class="btn small" data-act="start" data-id="${id}">${n?'Repetir':'Empezar'}</button>`:''}<button class="btn small ghost" data-act="detalle" data-id="${id}" data-from="plan">Cómo se hace</button></div></div>
+   <div class="actside"><button class="probarbtn" data-act="probarPlan" data-id="${id}"><b>Probar</b><span>no se guarda</span></button><button class="probarbtn cont" data-act="verCont" data-id="${id}"><b>Ver contenido</b><span>y editarlo</span></button></div></div></div>`;}
 function sesBloque(cls,ico,tit,sub,lst,hoy,k0){
   const h=hoy?lst.filter(x=>hechoHoy(x)).length:0, min=lst.reduce((a,x)=>a+MIN[x],0);
   return `<section class="sesbox ${cls}"><div class="seshead"><span class="sesico">${ico}</span><div style="flex:1"><div class="sestit">${tit}</div></div></div>
@@ -1897,7 +1904,7 @@ function pedirAbandono(){
 }
 function abandonar(m){
   $('#layer').innerHTML='';
-  if(run&&run.practica){clearInterval(tickT);run=null;toast('Práctica terminada (no se guarda)');view='ejercicios';render();return;}
+  if(run&&run.practica){clearInterval(tickT);view=run.planPrac?'inicio':'ejercicios';run=null;toast('Práctica terminada (no se guarda)');render();return;}
   const ex=run&&run.ex;
   if(run&&run.trials){clearInterval(tickT);run.trials=run.trials.slice(0,run.res.filter(Boolean).length);
     run.abandono={motivo:m,tras:Math.round((Date.now()-run.t0)/1000),hecho:run.res.filter(Boolean).length};guardarRun();}
@@ -1952,9 +1959,9 @@ function vEjercicios(){
 }
 let detDesde='cat';
 function vDetalle(id){
-  const e=EXM[id], lv=nivelDe(id), cat=detDesde==='cat';
+  const e=EXM[id], lv=nivelDe(id), cat=detDesde==='cat'||detDesde==='planEd', volverCat=detDesde==='cat';
   const last=DB.resultados.filter(r=>r.ejercicio===id).slice(-3).reverse();
-  return `<button class="btn ghost small" data-act="go" data-v="${cat?'ejercicios':'inicio'}">← ${cat?'Catálogo':'Plan de hoy'}</button>
+  return `<button class="btn ghost small" data-act="go" data-v="${volverCat?'ejercicios':'inicio'}">← ${volverCat?'Catálogo':'Plan de hoy'}</button>
   <div class="card" style="margin-top:12px"><div class="row"><div><h1 style="margin:0">${e.n}</h1><span class="tag">${e.tr}</span> <span class="tag">${e.reps}</span></div></div>
    <p style="margin-top:14px">${e.obj}</p>
    <h3>Nivel</h3><div class="row">${e.lv.map((l,i)=>`<button class="btn small ${i===lv?'':'sec'}" data-act="setNivel" data-id="${id}" data-i="${i}">${esc(l)}</button>`).join('')}</div>
@@ -2099,7 +2106,7 @@ function vRun(){
     :run.ex==='conversacion'?'':`<div class="dots">${run.trials.map((_,i)=>`<i class="${run.res[i]||''} ${i===run.i?'cur':''}"></i>`).join('')}</div>`;
   const tcum=run.obj&&!run.practica&&run.ex!=='conversacion'&&(Date.now()-run.t0)/1000>=run.obj;
   const sigN=tcum?siguientePend(run.ex,true):null;
-  const head=(run.practica?`<div class="practica-bar"><b>Práctica</b> · no se guarda nada</div>`:'')+(tcum?`<div class="tcumplido"><div><b>Tiempo completado</b><span>Termina la que estáis haciendo o pasa ya ${sigN?'al siguiente':'a terminar la sesión'}.</span></div><button class="btn" data-act="sigEj">${sigN?'Ir al siguiente ejercicio →':'Terminar la sesión →'}</button></div>`:'')+`<div class="counter"><div><b>${e.n}</b><div class="small muted">Nivel: ${esc(e.lv[run.lv])}${run.obj?'':' · '+(run.i+1)+' de '+N}</div></div><div class="row" style="gap:6px"><button class="btn small cansada" data-act="cansada">Ya no puede más</button><button class="btn ghost small" data-act="salirRun">Salir</button></div></div>${dots}<div style="height:12px"></div>`;
+  const head=(run.practica?(run.planPrac?(()=>{const nx=sigPlanPrac(run.ex);return `<div class="practica-bar pplan"><div><b>Prueba de la sesión</b> · no se guarda nada</div><button class="btn small" data-act="sigPrac">${nx?'Siguiente: '+esc(EXM[nx].n)+' →':'Terminar la prueba'}</button></div>`;})():`<div class="practica-bar"><b>Práctica</b> · no se guarda nada</div>`):'')+(tcum?`<div class="tcumplido"><div><b>Tiempo completado</b><span>Termina la que estáis haciendo o pasa ya ${sigN?'al siguiente':'a terminar la sesión'}.</span></div><button class="btn" data-act="sigEj">${sigN?'Ir al siguiente ejercicio →':'Terminar la sesión →'}</button></div>`:'')+`<div class="counter"><div><b>${e.n}</b><div class="small muted">Nivel: ${esc(e.lv[run.lv])}${run.obj?'':' · '+(run.i+1)+' de '+N}</div></div><div class="row" style="gap:6px"><button class="btn small cansada" data-act="cansada">Ya no puede más</button><button class="btn ghost small" data-act="salirRun">Salir</button></div></div>${dots}<div style="height:12px"></div>`;
   let body='';
   if(t.k==='series'){
     body=famBox(`Lee despacio el principio y espera a que siga.`)+`<div class="stage"><div class="sent">${esc(t.ini)}</div>${resp(t.fin)}</div>`+scoreBtns();
@@ -2226,7 +2233,8 @@ function vFin(){
   const r=run.saved, e=EXM[r.ejercicio], p=pctR(r);
   if(run.practica){const big=r.ejercicio==='categorias'?`<div class="tally">${r.extra}</div><div>palabras</div>`:r.total?`<div class="tally">${p}%</div>`:'';
     return `<div class="stage" style="min-height:0"><div style="font-size:3rem"></div><h1>${e.n}</h1>${big}<p><b>Era una práctica: no se ha guardado nada.</b></p><p class="muted">Para hacerlo de verdad con ${esc(perfil().nombre)}, empiézalo desde Inicio → Plan de hoy.</p></div>
-     <div class="grid g2"><button class="btn big sec" data-act="practicar" data-id="${r.ejercicio}">Probar otra vez</button><button class="btn big" data-act="go" data-v="ejercicios">Volver al catálogo</button></div>`;}
+     ${run.planPrac?(()=>{const nx=sigPlanPrac(r.ejercicio);return `<div class="grid g2">${nx?`<button class="btn big" data-act="sigPrac">Probar el siguiente: ${esc(EXM[nx].n)} →</button>`:`<div class="sesfin" style="grid-column:1/-1"><div class="sfbig">Prueba de la sesión terminada</div><p>Has visto todos los ejercicios de esta sesión.</p></div>`}<button class="btn big sec" data-act="go" data-v="inicio">Volver a Inicio</button></div>`;})()
+     :`<div class="grid g2"><button class="btn big sec" data-act="practicar" data-id="${r.ejercicio}">Probar otra vez</button><button class="btn big" data-act="go" data-v="ejercicios">Volver al catálogo</button></div>`}`;}
   const pts=r.ok*10+r.pista*5+5;
   let big = r.ejercicio==='categorias'?`<div class="tally">${r.extra}</div><div>palabras</div>`:r.ejercicio==='conversacion'?`<div class="tally">${Math.round(r.extra/60)}</div><div>minutos de charla</div>`:`<div class="tally">${p}%</div>`;
   return `${sesTerminadaHTML(r.ejercicio)}<div class="stage" style="min-height:0"><div style="font-size:3.5rem">${p===null||p>=80?'':p>=60?'':''}</div><h1>${e.n}</h1>${big}
@@ -2244,6 +2252,7 @@ function metaFin(id){
    <p class="small" style="margin:8px 0">${falta?`Faltan <b>${falta} min</b> para la meta de hoy.`:`<b>Meta de hoy cumplida.</b> Si está a gusto, unos minutos más suman.`}</p>
    <div class="row">${[5,10].map(x=>`<button class="btn small sec" data-act="extraMin" data-id="${id}" data-m="${x}">+${x} min de este ejercicio${falta?'':' (+'+Math.round(100*x/m)+'%)'}</button>`).join('')}</div></div>`;
 }
+function sigPlanPrac(id){const p=planDe(new Date()),b=p.man.includes(id)?p.man:p.tar.includes(id)?p.tar:[...p.man,...p.tar];const i=b.indexOf(id);return i>=0&&i<b.length-1?b[i+1]:null;}
 function bloqueDe(id,f){const p=planDe(f?new Date(f+'T12:00'):new Date());return p.man.includes(id)?'m':p.tar.includes(id)?'t':null;}
 function siguientePend(id,excluir){const p=planDe(new Date()),b=bloqueDe(id);const mismo=b==='m'?p.man:b==='t'?p.tar:[...p.man,...p.tar];
   return mismo.find(x=>x!==(excluir?id:null)&&!hechoHoy(x))||null;}
@@ -2649,6 +2658,9 @@ const ACT={
  borrarTodo:()=>{const dias=[...new Set(DB.resultados.map(r=>r.fecha))];preguntar('¿Borrar TODOS los registros?',`Se borrarán los ${DB.resultados.length} ejercicios registrados ${rangoTxt(dias)}, con sus sesiones, niveles, minutos y logros, en todos los móviles. También se reinicia la terapia: habrá que volver a pulsar «Iniciar terapia». El perfil, la familia y las fotos se mantienen. No se puede deshacer.`,[['Sí, borrar todo',()=>borrarRegistros([],true)],['Cancelar',null,'ghost']]);},
  detalle:d=>{detDesde=d.from||'cat';window.__edOpen=false;run={ex:d.id};view='detalle';render();},
  practicar:d=>startEx(d.id,true),
+ probarPlan:d=>{startEx(d.id,true);if(run){run.planPrac=true;render();}},
+ verCont:d=>{detDesde='planEd';run={ex:d.id};view='detalle';window.__edOpen=true;render();setTimeout(()=>{const el=document.getElementById('editorCard');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});},80);},
+ sigPrac:()=>{const nx=run&&sigPlanPrac(run.ex);clearInterval(tickT);if(nx){startEx(nx,true);run.planPrac=true;render();}else{run=null;view='inicio';render();toast('Has probado todos los ejercicios de esta sesión');}},
  start:d=>startEx(d.id),
  empezar:()=>{empezarSesion();if(view==='inicio')render();},
  pausa:()=>pausaSesion(),
@@ -2659,7 +2671,7 @@ const ACT={
  setPersonaOtra:()=>{const n=($('#otraP').value||'').trim();if(!n){toast('Escribe tu nombre');return;}const p=perfil();if(!(p.familiares||[]).includes(n))setA('perfil',{...p,familiares:[...(p.familiares||[]),n]});ACT.setPersona({n});},
  setPersona:d=>{sessionStorage.setItem('hablamos_ses_persona','1');setTimeout(registrarConexion,300);localStorage.setItem('hablamos_persona_dia',hoyStr());if(persona!==d.n)latido(true);persona=d.n;localStorage.setItem('hablamos_persona',persona);latido();if(ses){ses.persona=persona;guardarSes();}$('#layer').innerHTML='';const cb=window.__personaCb;window.__personaCb=null;if(cb)cb();else render();},
  setNivel:d=>{const n={...(A('niveles')||{})};const ant=n[d.id]||0;n[d.id]=Number(d.i);setA('niveles',n);if(Number(d.i)>ant)crearEvento('nivel','Sube de nivel en '+EXM[d.id].n,'Ahora: '+EXM[d.id].lv[d.i]);toast('Nivel: '+EXM[d.id].lv[d.i]);if(d.back){startEx(d.id);}else render();},
- salirRun:()=>run&&run.practica?(clearInterval(tickT),run=null,view='ejercicios',render()):preguntar('¿Salir del ejercicio?','',[
+ salirRun:()=>run&&run.practica?(clearInterval(tickT),view=run.planPrac?'inicio':'ejercicios',run=null,render()):preguntar('¿Salir del ejercicio?','',[
    ['Salir y guardar lo hecho',()=>{const id=run.ex;cerrarRun(true);run={ex:id};view='detalle';render();}],
    ['Salir sin guardar',()=>{const id=run.ex;cerrarRun(false);run={ex:id};view='detalle';render();},'sec'],
    ['← Seguir con el ejercicio',null,'ghost']]),
@@ -2841,7 +2853,7 @@ function tiempoReal(){
 /* App instalable (icono en el móvil, la tablet o el PC) */
 let instalarEvt=null;
 const esApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-const APP_VERSION='v51';
+const APP_VERSION='v52';
 if('serviceWorker' in navigator&&location.protocol==='https:'){
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
     const buscar=()=>reg.update().catch(()=>{});
