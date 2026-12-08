@@ -1598,9 +1598,9 @@ function indiceHTML(){const hoy=hoyStr(),d7=addD(hoy,-6),p1=addD(hoy,-13),p0=add
     <li>Es orientativo: la medida más fiable es la <b>prueba de control</b> semanal.</li></ul></details></div>`;}
 
 /* ---------------- Prueba de control semanal ---------------- */
-const PRB_A=['cuchara','llave','reloj','silla','zapato','tijeras','platano','queso','caballo','arbol'];
-const PRB_C=['tenedor','taza','gafas','cama','camisa','paraguas','manzana','huevo','gato','coche'];
-const PRB_B=[['sartén','cocina'],['colador','cocina'],['escoba','casa'],['almohada','casa'],['bufanda','ropa'],['guante','ropa'],['pimiento','comida'],['cebolla','comida'],['conejo','animales'],['oveja','animales']].map(([w,c])=>({id:'pb_'+slug(w),w,cat:c,e:''}));
+const PRB_A=['cuchara','plato','llave','reloj','telefono','silla','puerta','zapato','paraguas','tijeras','pan','platano','naranja','queso','perro','vaca','caballo','pajaro','flor','arbol'];
+const PRB_C=['vaso','tenedor','taza','gafas','libro','cama','camisa','manzana','huevo','gato','coche','casa'];
+const PRB_B=[['sartén','cocina'],['colador','cocina'],['escoba','casa'],['almohada','casa'],['bufanda','ropa'],['guante','ropa'],['pimiento','comida'],['cebolla','comida'],['conejo','animales'],['oveja','animales'],['cazo','cocina'],['embudo','cocina'],['percha','casa'],['cubo','casa'],['zapatilla','ropa'],['cinturón','ropa'],['pepino','comida'],['melón','comida'],['cerdo','animales'],['burro','animales']].map(([w,c])=>({id:'pb_'+slug(w),w,cat:c,e:''}));
 let PR=null;
 const prbA=()=>{const L=A('prbA');return (Array.isArray(L)?L:PRB_A).map(id=>objetos().find(o=>o.id===id)).filter(Boolean);};
 const prbC=()=>{const L=A('prbC');return (Array.isArray(L)?L:PRB_C).map(id=>objetos().find(o=>o.id===id)).filter(Boolean);};
@@ -1615,16 +1615,23 @@ function grafPrb(P){if(P.length<1)return '';const W=640,H=200,pl=34,pr=10,pt=10,
   const S=[['A','Practicadas','#2e8b57'],['B','No practicadas','#3b6fb6'],['C','Comprensión','#b5527d']];
   return `<svg viewBox="0 0 ${W} ${H}" class="prbg">${[0,25,50,75,100].map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="#eee"/><text x="${pl-6}" y="${y(v)+4}" font-size="10" text-anchor="end" fill="#888">${v}</text>`).join('')}
    ${P.map((p,i)=>`<text x="${x(i)}" y="${H-8}" font-size="10" text-anchor="middle" fill="#666">${new Date(p.ts).toLocaleDateString('es-ES',{day:'numeric',month:'numeric'})}</text>`).join('')}
+   ${P.length>=3?S.map(([k,,c])=>{const pe=pend(P,k);if(!pe)return '';const t0=0,t1=(P[n-1].ts-P[0].ts)/864e5;const v0=Math.max(0,Math.min(100,pe.a)),v1=Math.max(0,Math.min(100,pe.a+pe.b*t1));return `<line x1="${x(0)}" y1="${y(v0)}" x2="${x(n-1)}" y2="${y(v1)}" stroke="${c}" stroke-width="2" stroke-dasharray="6 5" opacity=".55"/>`;}).join(''):''}
    ${S.map(([k,,c])=>{const pts=P.map((p,i)=>p[k]&&p[k].n?[x(i),y(100*p[k].ok/p[k].n)]:null).filter(Boolean);return `<polyline fill="none" stroke="${c}" stroke-width="3" points="${pts.map(q=>q.join(',')).join(' ')}"/>${pts.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="4" fill="${c}"/>`).join('')}`;}).join('')}</svg>
    <div class="tley">${S.map(([,t,c])=>`<span><i style="background:${c}"></i>${t}</span>`).join('')}</div>`;}
-function lecturaPrb(P){if(P.length<3)return '<p class="small muted">Con las 2 pruebas de base y al menos 2 semanas más se podrá decir si hay mejora real.</p>';
-  const base=k=>(P[0][k].ok+P[1][k].ok)/2,u=P.slice(-2);const txt=[['A','las palabras practicadas'],['B','las palabras no practicadas'],['C','la comprensión']].map(([k,t])=>{if(u.length<2||P.length<4)return null;const b=base(k);const up=u.every(p=>p[k].ok>=b+2),dn=u.every(p=>p[k].ok<=b-2);return up?`<li><b>Mejora en ${t}</b> (las 2 últimas pruebas, 2 o más aciertos por encima de la base).</li>`:dn?`<li><b>Bajada en ${t}</b>: comentadlo con la logopeda.</li>`:`<li>Estable en ${t}.</li>`;}).filter(Boolean);
-  return txt.length?`<ul class="small">${txt.join('')}</ul><p class="small muted">Si mejoran las no practicadas, está recuperando lenguaje, no solo aprendiéndose las fotos: es la mejor señal.</p>`:'<p class="small muted">Hace falta una prueba más para poder comparar.</p>';}
+function zPrb(P,k){const b=P.slice(0,2),u=P.slice(-2);const x1=b.reduce((a,p)=>a+p[k].ok,0),n1=b.reduce((a,p)=>a+p[k].n,0),x2=u.reduce((a,p)=>a+p[k].ok,0),n2=u.reduce((a,p)=>a+p[k].n,0);
+  if(!n1||!n2)return null;const p1=x1/n1,p2=x2/n2,pp=(x1+x2)/(n1+n2),se=Math.sqrt(pp*(1-pp)*(1/n1+1/n2));const z=se?(p2-p1)/se:0;
+  const pv=2*(1-ncdf(Math.abs(z)));return {p1,p2,z,pv};}
+function ncdf(x){const t=1/(1+.2316419*x),d=.3989423*Math.exp(-x*x/2);return 1-d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));}
+function pend(P,k){const pts=P.map(p=>[(p.ts-P[0].ts)/864e5,100*p[k].ok/p[k].n]);const n=pts.length;if(n<3)return null;const mx=pts.reduce((a,q)=>a+q[0],0)/n,my=pts.reduce((a,q)=>a+q[1],0)/n;const sxx=pts.reduce((a,q)=>a+(q[0]-mx)**2,0);if(!sxx)return null;const b=pts.reduce((a,q)=>a+(q[0]-mx)*(q[1]-my),0)/sxx;return {b,a:my-b*mx};}
+function lecturaPrb(P){if(P.length<3)return '<p class="small muted">Con las 2 pruebas de base y al menos 2 semanas más se podrá decir si hay mejora real. La línea discontinua es la tendencia.</p>';
+  const txt=[['A','las palabras practicadas'],['B','las palabras no practicadas'],['C','la comprensión']].map(([k,t])=>{if(P.length<4)return null;const Z=zPrb(P,k);if(!Z)return null;const pr=Math.round(Z.p1*100)+' % → '+Math.round(Z.p2*100)+' %';const pc=Z.pv<.01?'menos del 1 %':Math.round(Z.pv*100)+' %';const pe=pend(P,k);const tr=pe?` · tendencia: ${pe.b*30>=0?'+':''}${Math.round(pe.b*30)} puntos al mes`:'';
+    return Z.pv<.05?`<li><b>${Z.z>0?'Mejora':'Bajada'} en ${t}</b>: ${pr} (base frente a las 2 últimas). Probabilidad de que sea casualidad: ${pc}${tr}.${Z.z<0?' Comentadlo con la logopeda.':''}</li>`:`<li>Sin cambio claro en ${t}: ${pr}. Probabilidad de que sea casualidad: ${pc}${tr}.</li>`;}).filter(Boolean);
+  return txt.length?`<ul class="small">${txt.join('')}</ul><p class="small muted">Se considera un cambio real cuando la probabilidad de que sea casualidad es menor del 5 %. Si mejoran las no practicadas, está recuperando lenguaje, no solo aprendiéndose las fotos: es la mejor señal.</p>`:'<p class="small muted">Hace falta una prueba más para poder comparar.</p>';}
 function vControl(){const P=pruebas(),T=prbToca(),B=prbB(),sinF=B.filter(b=>!tieneFoto(b.id));
   const fila=p=>`<tr><td>${new Date(p.ts).toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'})}${P.indexOf(p)<2?' <span class="edtag">base</span>':''}</td><td>${esc(p.by||'')}</td>${['A','B','C'].map(k=>`<td><b>${p[k].ok}</b>/${p[k].n}</td>`).join('')}<td><button class="lnk" data-act="prbDel" data-id="${p.id}">borrar</button></td></tr>`;
   return `<div class="card"><h2 style="margin-top:0">Prueba de control semanal</h2>
-   <p class="small">Es la medida más fiable de si mejora. Se hace <b>una vez a la semana</b>, aparte de las sesiones, en unos 10 minutos: siempre las mismas palabras, <b>sin pistas ni correcciones</b>. Si no lo dice en unos 10 segundos, es fallo. Las 2 primeras pruebas son la base (con 2–3 días entre ellas). Mejor no hacerla justo después de una sesión.</p>
-   <ul class="small"><li><b>A · Practicadas:</b> 10 objetos que salen en los ejercicios.</li><li><b>B · No practicadas:</b> 10 palabras que no salen nunca en los ejercicios.</li><li><b>C · Comprensión:</b> «¿Dónde está…?» con 4 fotos, 10 objetos.</li></ul>
+   <p class="small">Es la medida más fiable de si mejora. Se hace <b>una vez a la semana</b>, aparte de las sesiones, en unos 12–14 minutos: siempre las mismas palabras, <b>sin pistas ni correcciones</b>. Si no lo dice en unos 10 segundos, es fallo. Las 2 primeras pruebas son la base (con 2–3 días entre ellas). Mejor no hacerla justo después de una sesión.</p>
+   <ul class="small"><li><b>A · Practicadas:</b> 20 objetos que salen en los ejercicios.</li><li><b>B · No practicadas:</b> 20 palabras que no salen nunca en los ejercicios.</li><li><b>C · Comprensión:</b> «¿Dónde está…?» con 4 fotos, 12 objetos.</li></ul>
    <div class="prbtoca ${T.toca?'si':''}">${T.toca?'<b>'+T.txt+'</b>':T.txt}</div>
    ${sinF.length?`<div class="aviso-ayer" style="margin-top:10px"><b>Faltan fotos para la parte B:</b> ${sinF.map(b=>esc(b.w)).join(', ')}. Súbelas abajo en «Palabras de la prueba».</div>`:''}
    <button class="btn big" style="margin-top:12px" data-act="prbEmpezar" ${sinF.length?'disabled':''}>Hacer la prueba ahora</button></div>
@@ -1890,7 +1897,7 @@ function vInicio(){
   return `${persona?`<h1>Hola, ${esc(persona)} </h1><p class="muted">Hoy practicas con ${esc(p.nombre)} · ${new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'})} · <a href="#" data-act="cambiarPersona">¿No eres ${esc(persona)}?</a></p>`:`<h1>Hola </h1><p class="muted">${new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'})}</p><button class="btn" data-act="cambiarPersona" style="margin-bottom:14px">¿Quién acompaña hoy a ${esc(p.nombre)}?</button>`}
   ${!sb&&CONFIG.SUPABASE_URL?`<div class="aviso-ayer" style="background:#fff8e6;border-color:#e8c56b;color:#5c4400"><b>Sin conexión con la base de datos.</b> Aquí no se ven los registros ni las fotos de la familia. Abre la app desde su dirección web o el icono instalado.</div>`:''}
   ${terapiaHTML(true)}
-  ${perfil().inicioTerapia&&prbToca().toca?`<div class="prbaviso"><div><b>Prueba de control</b> · ${prbToca().txt}. Son unos 10 minutos, aparte de la sesión.</div><button class="btn small" data-act="irControl">Ir a la prueba</button></div>`:''}
+  ${perfil().inicioTerapia&&prbToca().toca?`<div class="prbaviso"><div><b>Prueba de control</b> · ${prbToca().txt}. Son unos 12–14 minutos, aparte de la sesión.</div><button class="btn small" data-act="irControl">Ir a la prueba</button></div>`:''}
   ${ayerHTML()}
   ${metaHTML()}
   <div>${planHTML(plan,true,'Plan de hoy',new Date())}
@@ -2958,7 +2965,7 @@ function tiempoReal(){
 /* App instalable (icono en el móvil, la tablet o el PC) */
 let instalarEvt=null;
 const esApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-const APP_VERSION='v53';
+const APP_VERSION='v54';
 if('serviceWorker' in navigator&&location.protocol==='https:'){
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
     const buscar=()=>reg.update().catch(()=>{});
