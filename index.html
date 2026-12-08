@@ -378,6 +378,11 @@ nav.bottom{display:none}
 .tfiltro{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px}.tfb{border:1.5px solid var(--pc,#c9c2b4);background:#fff;color:var(--pc,#555);border-radius:99px;padding:4px 12px;font-weight:800;cursor:pointer;font:inherit;font-size:.85rem}.tfb.on{background:var(--pc,#2e5b4f);color:#fff;border-color:var(--pc,#2e5b4f)}
 .tdeuda{flex-basis:100%;margin-top:4px;font-size:.9rem}.tsaldo{display:inline-block;margin-left:6px;padding:2px 10px;border-radius:99px;font-weight:800;background:#eee}.tsaldo.pos{background:#dff3e6;color:#1f6b4a}.tsaldo.neg{background:#fbe0dc;color:#a32a1a}
 .tguardar{background:#e6eefb;border-color:#8aa9d8}
+.tslot.pas{opacity:.38}.tslot.ahoraT{background:#f4ff3a!important;box-shadow:0 0 0 3px #e3ee00,0 4px 14px rgba(200,210,0,.5);opacity:1}
+.tslot .tnow{position:absolute;top:3px;right:5px;font-size:.6rem;font-weight:900;text-transform:uppercase;color:#5a5f00}
+.tcnt{width:auto;margin-top:12px;font-size:.9rem;border-collapse:collapse}.tcnt th,.tcnt td{padding:4px 12px;text-align:center;border-bottom:1px solid #ece6da}.tcnt td:first-child{text-align:left}.tcnt i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.tcmp{border-radius:14px;padding:10px;margin-top:12px}.tcmp.con{border:3px solid #e0a526;background:#fffaeb}.tcmp.sin{border:3px solid #b7c0bc;background:#f3f4f3}
+.tcmph{font-size:1.05rem;margin:0 0 2px 4px}.tcmp.con .tcmph{color:#7a5800}.tcmp.sin .tcmph{color:#4b5a54}.tcmp .tgrid{margin-top:6px}
 </style>
 </head>
 <body>
@@ -1572,8 +1577,10 @@ function rangoTurnos(){const hoy=new Date();hoy.setHours(12,0,0,0);
   const n=TC.vista==='sem'?7:14;const ini=new Date(hoy);ini.setDate(ini.getDate()-((ini.getDay()+6)%7)+TC.off*n);
   const L=[...Array(n)].map((_,i)=>{const d=new Date(ini);d.setDate(d.getDate()+i);return hoyStr(d);});
   const fd=f=>new Date(f+'T12:00').toLocaleDateString('es-ES',{day:'numeric',month:'short'});return {L,tit:fd(L[0])+' – '+fd(L[L.length-1]),mes:null};}
-function slotHTML(f,b){const k=f+':'+b,q0=tnVer(k),q=TC.filtro&&q0!==TC.filtro&&!TC.modo&&!TC.prev&&!TC.prevReq?'':q0,orig=tnQ(k),cam=(TC.prev||TC.prevReq||TC.modo==='manual'||(TC.ed&&k in TC.ed))&&q!==orig&&!!q,sel=TC.sel.includes(k),pas=f<hoyStr();
-  return `<button class="tslot ts-${b} ${sel?'sel':''} ${cam?'cam':''} ${pas?'pas':''}" data-act="tSlot" data-k="${k}" style="${q?`--pc:${colorDe(q)}`:''}"><span class="tfr">${FR[b]}</span><span class="tq">${q?esc(q):'—'}</span><span class="tqs">${q?esc(q.slice(0,3)):'—'}</span>${cam&&orig?`<s class="tant">${esc(orig)}</s>`:''}</button>`;}
+const FRH={m:[8,15],t:[15,23],n:[23,32]};
+function slotTiempo(f,b){const d=new Date(f+'T00:00:00').getTime(),[i,e]=FRH[b];const a=d+i*36e5,z=d+e*36e5,now=Date.now();return now>=z?'hecho':now>=a?'ahora':'plan';}
+function slotHTML(f,b,sinCambio){const k=f+':'+b,q0=sinCambio?tnQ(k):tnVer(k),q=TC.filtro&&q0!==TC.filtro&&!TC.modo&&!TC.prev&&!TC.prevReq?'':q0,orig=tnQ(k),cam=(TC.prev||TC.prevReq||TC.modo==='manual'||(TC.ed&&k in TC.ed))&&q!==orig&&!!q,sel=!sinCambio&&TC.sel.includes(k),tt=slotTiempo(f,b);
+  return `<button class="tslot ts-${b} ${sel?'sel':''} ${cam&&!sinCambio?'cam':''} ${tt==='hecho'?'pas':''} ${tt==='ahora'?'ahoraT':''}" data-act="tSlot" data-k="${k}" style="${q?`--pc:${colorDe(q)}`:''}"><span class="tfr">${FR[b]}</span><span class="tq">${q?esc(q):'—'}</span><span class="tqs">${q?esc(q.slice(0,3)):'—'}</span>${cam&&orig&&!sinCambio?`<s class="tant">${esc(orig)}</s>`:''}${tt==='ahora'?'<span class="tnow">ahora</span>':''}</button>`;}
 function turnosHTML(){
   const {L,tit,mes}=rangoTurnos(),fam=perfil().familiares||[],C=cambiosPend();
   const barra=TC.modo==='pedir'?`<div class="tmodo"><b>Solicitar cambio:</b> toca tus turnos que necesitas cambiar (${TC.sel.length} elegido${TC.sel.length===1?'':'s'}). <button class="btn small" data-act="tProponer" ${TC.sel.length?'':'disabled'}>Ver opciones →</button> <button class="btn small ghost" data-act="tCancelar">Cancelar</button></div>`
@@ -1582,15 +1589,21 @@ function turnosHTML(){
    :TC.modo==='manual'&&TC.contra?`<div class="tmodo"><b>Tu contrapropuesta:</b> parte de lo que pidió ${esc((A(TC.contra)||{}).by||'')}. Toca los turnos y cambia lo que quieras. <button class="btn small" data-act="tEnviarManual" ${cambiosDe(TC.draft).length?'':'disabled'}>Enviar contrapropuesta →</button> <button class="btn small ghost" data-act="tCancelar">Cancelar</button>${deudasHTML(cambiosDe(TC.draft))}</div>`
    :TC.ed&&cambiosDe(TC.ed).length?`<div class="tmodo tguardar"><b>Tienes ${cambiosDe(TC.ed).length} cambio${cambiosDe(TC.ed).length>1?'s':''} sin guardar</b> en el calendario. <button class="btn small" data-act="tGuardar">Guardar</button> <button class="btn small ghost" data-act="tDescartar">Descartar</button>${deudasHTML(cambiosDe(TC.ed))}</div>`
    :TC.prev?`<div class="tmodo"><b>Vista previa</b> de cómo quedaría (en amarillo lo que cambia). <button class="btn small" data-act="tEnviarPrev">Enviar esta propuesta →</button> <button class="btn small ghost" data-act="tVolverOpts">← Otras opciones</button></div>`:'';
-  const cnt={};L.forEach(f=>FRORD.forEach(b=>{const q=tnQ(f+':'+b);if(q)cnt[q]=(cnt[q]||0)+1;}));
+  const cnt={},cH={},cP={};const KS=TC.cntVis?L.flatMap(f=>FRORD.map(b=>f+':'+b)):Object.keys(DB.ajustes).filter(k=>k.startsWith('tn:')).map(k=>k.slice(3));KS.forEach(k=>{const [f,b]=k.split(':');{const q=tnQ(k);if(q){cnt[q]=(cnt[q]||0)+1;const tt=slotTiempo(f,b);if(tt==='hecho')cH[q]=(cH[q]||0)+1;else cP[q]=(cP[q]||0)+1;}}});
   return `<div class="card turnos"><div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div><h2 style="margin:0">Calendario de turnos</h2><p class="small muted" style="margin:2px 0 0">${tit.charAt(0).toUpperCase()+tit.slice(1)}</p></div>
    <div class="row" style="gap:6px;flex-wrap:wrap"><div class="segs">${[['sem','Semana'],['2sem','2 semanas'],['mes','Mes']].map(([v,t])=>`<button class="seg ${TC.vista===v?'on':''}" data-act="tVista" data-v="${v}">${t}</button>`).join('')}</div>
-   <button class="btn small sec" data-act="tNav" data-v="-1">‹</button><button class="btn small sec" data-act="tNav" data-v="0">Hoy</button><button class="btn small sec" data-act="tNav" data-v="1">›</button></div></div>
+   <button class="btn small sec" data-act="tNav" data-v="-1">‹</button><button class="btn small sec" data-act="tNav" data-v="1">›</button></div></div>
    ${barra}
    <div class="tfiltro"><span class="small muted">Ver:</span> ${['',...fam].map(n=>`<button class="tfb ${(TC.filtro||'')===n?'on':''}" data-act="tFiltro" data-v="${esc(n)}" style="${n?`--pc:${colorDe(n)}`:''}">${n?esc(n):'Todos'}</button>`).join('')}${TC.filtro?` <span class="small muted">· ${cnt[TC.filtro]||0} turnos en estas fechas</span>`:''}</div>
-   <div class="tgrid">${['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].map(d=>`<div class="tdh">${d}</div>`).join('')}
-   ${L.map(f=>{const d=new Date(f+'T12:00');return `<div class="tday ${f===hoyStr()?'hoy':''} ${mes!=null&&d.getMonth()!==mes?'fuera':''}"><div class="tdn">${d.getDate()}${d.getDate()===1||f===L[0]?' '+d.toLocaleDateString('es-ES',{month:'short'}):''}</div>${FRORD.map(b=>slotHTML(f,b)).join('')}</div>`;}).join('')}</div>
-   <div class="tley">${fam.map(n=>`<span><i style="background:${colorDe(n)}"></i>${esc(n)} <span class="muted">${cnt[n]||0}</span></span>`).join('')}</div>
+   ${(()=>{const PV=TC.prev||(TC.prevReq&&(A(TC.prevReq)||{}).cambios);
+     const grid=(LL,sin,ms)=>`<div class="tgrid">${['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].map(d=>`<div class="tdh">${d}</div>`).join('')}${LL.map(f=>{const d=new Date(f+'T12:00');return `<div class="tday ${f===hoyStr()?'hoy':''} ${ms!=null&&d.getMonth()!==ms?'fuera':''}"><div class="tdn">${d.getDate()}${d.getDate()===1||f===LL[0]?' '+d.toLocaleDateString('es-ES',{month:'short'}):''}</div>${FRORD.map(b=>slotHTML(f,b,sin)).join('')}</div>`;}).join('')}</div>`;
+     if(!PV)return grid(L,false,mes);
+     const fs=PV.map(c=>c.f).sort();const a=new Date(fs[0]+'T12:00');a.setDate(a.getDate()-((a.getDay()+6)%7));const z=new Date(fs[fs.length-1]+'T12:00');z.setDate(z.getDate()+(6-(z.getDay()+6)%7));
+     const LL=[];for(const d=new Date(a);d<=z;d.setDate(d.getDate()+1))LL.push(hoyStr(d));
+     return `<div class="tcmp con"><div class="tcmph">Así quedaría <b>con el cambio</b></div>${grid(LL,false,null)}</div><div class="tcmp sin"><div class="tcmph">Así está ahora, <b>sin el cambio</b></div>${grid(LL,true,null)}</div>`;})()}
+   <table class="tcnt"><tr><th></th><th>Hechos</th><th>Planeados</th><th>Total</th></tr>${fam.map(n=>`<tr><td><i style="background:${colorDe(n)}"></i><b>${esc(n)}</b></td><td>${cH[n]||0}</td><td>${cP[n]||0}</td><td class="muted">${cnt[n]||0}</td></tr>`).join('')}</table>
+   <div class="row" style="gap:6px;margin-top:6px;align-items:center"><span class="small muted">Recuento:</span><button class="tfb ${TC.cntVis?'':'on'}" data-act="tCnt" data-v="0">Todo</button><button class="tfb ${TC.cntVis?'on':''}" data-act="tCnt" data-v="1">Solo lo que se ve</button></div>
+   <p class="small muted" style="margin:4px 0 0">«Todo» cuenta todos los turnos apuntados, hechos y planeados. Los turnos ya hechos salen translúcidos y el que está en curso, en amarillo. Franjas: mañana 8–15 h, tarde 15–23 h, noche 23–8 h.</p>
    ${TC.modo||TC.prev||TC.prevReq||(TC.ed&&cambiosDe(TC.ed).length)?'':`<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn" data-act="tSolicitar">Solicitar un cambio de turno</button></div>
    <p class="small muted" style="margin:8px 0 0">Toca un turno para poner quién lo hace. Al poner a alguien de noche, la mañana del día siguiente se le asigna también si está libre.</p>`}
    ${C.length?`<details class="tcambios" ${C.some(c=>c.estado==='pend')?'open':''}><summary><b>Solicitudes de cambio</b> <span class="small muted">${C.filter(c=>c.estado==='pend').length} pendiente${C.filter(c=>c.estado==='pend').length===1?'':'s'}</span></summary>${C.slice(0,20).map(cambioHTML).join('')}</details>`:''}
@@ -2691,7 +2704,7 @@ const ACT={
    setA(d.id,{...c,resp,estado});if(estado!=='pend')crearEvento('turno','Cambio de turno '+(estado==='ok'?'aceptado':'rechazado'),'Solicitado por '+c.by+(d.r==='no'?' · lo rechaza '+persona:''));
    TC.prevReq=null;$('#layer').innerHTML='';toast(d.r==='ok'?'Aceptado':'Rechazado');render();},
  tAnular:d=>{const c=A(d.id);if(c)setA(d.id,{...c,estado:'cancel'});render();},
- tVerReq:d=>{TC={...TC,modo:null,prev:null,prevReq:d.id,contra:null};const c=A(d.id);if(c&&c.cambios[0]){const dd=Math.floor((new Date(c.cambios.map(x=>x.f).sort()[0]+'T12:00')-new Date(hoyStr()+'T12:00'))/864e5);TC.vista='2sem';TC.off=Math.max(0,Math.floor((dd+((new Date().getDay()+6)%7))/14));}$('#layer').innerHTML='';view='equipo';render();window.scrollTo(0,0);},
+ tVerReq:d=>{sessionStorage.setItem('cbvisto_'+d.id,'1');TC={...TC,modo:null,prev:null,prevReq:d.id,contra:null};const c=A(d.id);if(c&&c.cambios[0]){const dd=Math.floor((new Date(c.cambios.map(x=>x.f).sort()[0]+'T12:00')-new Date(hoyStr()+'T12:00'))/864e5);TC.vista='2sem';TC.off=Math.max(0,Math.floor((dd+((new Date().getDay()+6)%7))/14));}$('#layer').innerHTML='';view='equipo';render();window.scrollTo(0,0);},
  tContra:d=>{const c=A(d.id);if(!c)return;TC={...TC,prev:null,prevReq:null,modo:'manual',contra:d.id,draft:{},motivo:'Contrapropuesta a la solicitud de '+c.by+(c.motivo?' ('+c.motivo+')':'')};c.cambios.forEach(x=>TC.draft[x.f+':'+x.b]=x.a);$('#layer').innerHTML='';view='equipo';render();window.scrollTo(0,0);toast('Cambia los turnos que quieras y envía tu propuesta');},
  tVerCal:()=>{$('#layer').innerHTML='';view='equipo';render();},
  exTog:d=>{const E={...EXCL()};const L=new Set(E[d.id]||[]);L.has(d.o)?L.delete(d.o):L.add(d.o);E[d.id]=[...L];setA('exclusiones',E);render();},
@@ -2700,6 +2713,7 @@ const ACT={
  objDel:d=>{const o=objetos().find(x=>x.id===d.o);preguntar('¿Borrar «'+(o?o.w:'')+'»?','Deja de salir en todos los ejercicios.',[['Sí, borrar',()=>{setCont('objetos',objetos().filter(x=>x.id!==d.o));render();}],['Cancelar',null,'ghost']]);},
  accNueva:()=>{const v=k=>(($('#na_'+k)||{}).value||'').trim();if(!v('v')||!v('s1'))return toast('Rellena la acción y la frase corta');const id='accion_u'+Date.now().toString(36);setCont('frases',[...cont('frases'),{id,e:'',v:v('v'),s1:v('s1'),s2:v('s2')||v('s1')}]);toast('Acción añadida');render();fotoId=id;setTimeout(()=>$('#fileFoto').click(),60);},
  nuevoTipo:d=>{window.__nuevoTipo=d.v;render();},
+ tCnt:d=>{TC.cntVis=d.v==='1';render();},
  tFiltro:d=>{TC.filtro=d.v||'';render();},
  fotoNav:d=>{const t=run.trials[run.i];t.gi=((t.gi||0)+Number(d.v)+1000)%1000;render();},
  pista:()=>{run.trials[run.i].pistas++;render();},
@@ -2827,7 +2841,7 @@ function tiempoReal(){
 /* App instalable (icono en el móvil, la tablet o el PC) */
 let instalarEvt=null;
 const esApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-const APP_VERSION='v49';
+const APP_VERSION='v51';
 if('serviceWorker' in navigator&&location.protocol==='https:'){
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
     const buscar=()=>reg.update().catch(()=>{});
