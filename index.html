@@ -405,6 +405,7 @@ nav.bottom{display:none}
 .medmom{display:flex;gap:14px;flex-wrap:wrap;margin-top:4px}.medmom label{display:flex;gap:6px;align-items:center}.medmom input{width:18px;height:18px}
 .medguardar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0 30px}.medguardar .btn{margin:0}
 .updv{border-top:1px solid #ece6da;padding-top:8px;margin-top:8px}.updv ul{margin:4px 0 0}
+.pastezona{border:2px dashed #9cc9b4;background:#f3faf6;border-radius:12px;padding:10px 12px;margin:4px 0 10px;font-size:.92rem;display:flex;gap:12px;align-items:center}.pastezona.con{border-style:solid}.pastezona img{width:90px;height:70px;object-fit:contain;background:#fff;border-radius:8px;border:1px solid #e0d9cc}
 </style>
 </head>
 <body>
@@ -2124,10 +2125,11 @@ const EDIT={series:[['series','Frases para que las complete','par',['Principio (
  nombrar:[['objetos','Objetos','obj',[]]],senalar:[['objetos','Objetos','obj',[]]],leer:[['objetos','Objetos','obj',[]]],escribir:[['objetos','Objetos','obj',[]]],rasgos:[['objetos','Objetos','obj',[]]],
  familia:[['familia','Familiares','fam',[]]]};
 let edAbierto=null;
+function zonaPegar(){const f=window.__pendImg;return `<div class="pastezona ${f?'con':''}">${f?`<img src="${window.__pendUrl}" alt=""><div><b>Foto lista</b><br><span class="small muted">Se usará al pulsar «Añadir».</span><br><button class="lnk" data-act="pendQuitar">quitar</button></div>`:`<div><b>Foto:</b> pega aquí un pantallazo (<b>Ctrl+V</b>), arrástralo, o <button class="lnk" data-act="pendPegar">pulsa para pegar</button>. Si no, al añadir podrás elegir un archivo.</div>`}</div>`;}
 function objFormHTML(pre){const cats=[...new Set(objetos().map(o=>o.cat).filter(Boolean))];
   return `<div class="objform"><input id="${pre}_w" placeholder="Palabra (ej.: peine)"><input id="${pre}_cat" list="${pre}_cats" placeholder="Categoría (cocina, casa, ropa…)"><datalist id="${pre}_cats">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
    <input id="${pre}_uso" placeholder="Para qué sirve (ej.: Sirve para peinarse)"><input id="${pre}_frase" placeholder="Frase para completar (ej.: Me peino con el…)">
-   <input id="${pre}_donde" placeholder="Dónde está (opcional)"><input id="${pre}_como" placeholder="Cómo es (opcional)"></div>`;}
+   <input id="${pre}_donde" placeholder="Dónde está (opcional)"><input id="${pre}_como" placeholder="Cómo es (opcional)"></div>${zonaPegar()}`;}
 function crearObjeto(pre){const v=k=>(($('#'+pre+'_'+k)||{}).value||'').trim();const w=v('w');if(!w){toast('Escribe la palabra');return null;}
   const id='obj_u'+Date.now().toString(36);const o={id,w:w.toLowerCase(),e:'',cat:(v('cat')||'otros').toLowerCase(),uso:v('uso'),frase:v('frase'),donde:v('donde'),como:v('como')};
   setCont('objetos',[...objetos(),o]);return id;}
@@ -2697,7 +2699,7 @@ function vAjustes(){
    <details class="edlist nuevoel" ${window.__nuevoTipo?'open':''}><summary><b>＋ Añadir un elemento nuevo con foto</b> <span class="small muted">(objeto, acción o familiar)</span></summary>
     <div class="segs" style="margin:8px 0">${[['obj','Objeto'],['acc','Acción'],['fam','Familiar']].map(([v,t])=>`<button class="seg ${(window.__nuevoTipo||'obj')===v?'on':''}" data-act="nuevoTipo" data-v="${v}">${t}</button>`).join('')}</div>
     ${(window.__nuevoTipo||'obj')==='obj'?`<p class="small muted">Un objeto nuevo pasa solo a Señalar, Leer, Nombrar, Rasgos y Escribir.</p>${objFormHTML('na')}<button class="btn" data-act="objNuevo" data-pre="na">Añadir y subir su foto</button>`
-     :(window.__nuevoTipo)==='acc'?`<p class="small muted">Una acción nueva pasa sola a «¿Qué está haciendo?» y a la «Conversación con fotos» (con preguntas propuestas que podéis cambiar en el contenido de ese ejercicio).</p><div class="objform"><input id="na_v" placeholder="Acción (ej.: cose)"><input id="na_s1" placeholder="Frase corta (ej.: La mujer cose)"><input id="na_s2" placeholder="Frase larga (opcional)"></div><button class="btn" data-act="accNueva">Añadir y subir su foto</button>`
+     :(window.__nuevoTipo)==='acc'?`<p class="small muted">Una acción nueva pasa sola a «¿Qué está haciendo?» y a la «Conversación con fotos» (con preguntas propuestas que podéis cambiar en el contenido de ese ejercicio).</p><div class="objform"><input id="na_v" placeholder="Acción (ej.: cose)"><input id="na_s1" placeholder="Frase corta (ej.: La mujer cose)"><input id="na_s2" placeholder="Frase larga (opcional)"></div>${zonaPegar()}<button class="btn" data-act="accNueva">Añadir y subir su foto</button>`
      :`<p class="small muted">Los familiares se añaden arriba, en <b>Familia</b>, con su parentesco y su foto. Pasan solos a «¿Quién es? La familia».</p>`}
    </details>
    ${fotosFiltrosHTML()}
@@ -2869,9 +2871,9 @@ const ACT={
  tVerCal:()=>{$('#layer').innerHTML='';view='equipo';render();},
  exTog:d=>{const E={...EXCL()};const L=new Set(E[d.id]||[]);L.has(d.o)?L.delete(d.o):L.add(d.o);E[d.id]=[...L];setA('exclusiones',E);render();},
  exTodos:d=>{const E={...EXCL()};const lista=d.id==='familia'?nietosYFamilia():objetos();E[d.id]=d.v==='1'?[]:lista.map(o=>o.id);setA('exclusiones',E);render();},
- objNuevo:d=>{const id=crearObjeto(d.pre);if(!id)return;window.__objAdd=false;toast('Objeto añadido a los ejercicios');render();fotoId=id;setTimeout(()=>$('#fileFoto').click(),60);},
+ objNuevo:d=>{const id=crearObjeto(d.pre);if(!id)return;window.__objAdd=false;toast('Objeto añadido a los ejercicios');render();fotoId=id;usarPendOElegir(id);},
  objDel:d=>{const o=objetos().find(x=>x.id===d.o);preguntar('¿Borrar «'+(o?o.w:'')+'»?','Deja de salir en todos los ejercicios.',[['Sí, borrar',()=>{setCont('objetos',objetos().filter(x=>x.id!==d.o));render();}],['Cancelar',null,'ghost']]);},
- accNueva:()=>{const v=k=>(($('#na_'+k)||{}).value||'').trim();if(!v('v')||!v('s1'))return toast('Rellena la acción y la frase corta');const id='accion_u'+Date.now().toString(36);setCont('frases',[...cont('frases'),{id,e:'',v:v('v'),s1:v('s1'),s2:v('s2')||v('s1')}]);setCont('conv',[...cont('conv'),{id,t:v('s1'),q:GENQ(v('s1'))}]);toast('Acción añadida a «¿Qué está haciendo?» y a la Conversación');render();fotoId=id;setTimeout(()=>$('#fileFoto').click(),60);},
+ accNueva:()=>{const v=k=>(($('#na_'+k)||{}).value||'').trim();if(!v('v')||!v('s1'))return toast('Rellena la acción y la frase corta');const id='accion_u'+Date.now().toString(36);setCont('frases',[...cont('frases'),{id,e:'',v:v('v'),s1:v('s1'),s2:v('s2')||v('s1')}]);setCont('conv',[...cont('conv'),{id,t:v('s1'),q:GENQ(v('s1'))}]);toast('Acción añadida a «¿Qué está haciendo?» y a la Conversación');render();fotoId=id;usarPendOElegir(id);},
  nuevoTipo:d=>{window.__nuevoTipo=d.v;render();},
  tCnt:d=>{TC.cntVis=d.v==='1';render();},
  tFiltro:d=>{TC.filtro=d.v||'';render();},
@@ -2936,6 +2938,8 @@ const ACT={
  famFoto:d=>{const i=Number(d.i),f=PD&&PD.familia[i];if(!f||!(f.nombre||'').trim()){toast('Escribe primero el nombre');return;}
    const fam=famDePD();const ids=idsFam(PD.familia.map(x=>({...x,nombre:(x.nombre||'').trim()})));PD.familia.forEach((x,j)=>{if(ids[j])x.id=ids[j];});
    setA('perfil',{...perfil(),familia:fam.map((x,j)=>x)});fotoId=ids[i];$('#fileFoto').click();},
+ pendQuitar:()=>{window.__pendImg=null;render();},
+ pendPegar:async()=>{try{const items=await navigator.clipboard.read();for(const it of items){const t=it.types.find(x=>x.startsWith('image/'));if(t){const b=await it.getType(t);fijarPend(new File([b],'pantallazo.png',{type:t}));return;}}toast('No hay ninguna imagen copiada');}catch(e){toast('Copia la imagen y pulsa Ctrl+V');}},
  fotoPegar:async()=>{try{if(!navigator.clipboard||!navigator.clipboard.read)throw 0;const items=await navigator.clipboard.read();for(const it of items){const t=it.types.find(x=>x.startsWith('image/'));if(t){const b=await it.getType(t);$('#layer').innerHTML='';await subirFoto(fotoId,new File([b],'pantallazo.png',{type:t}));return;}}toast('No hay ninguna imagen copiada');}catch(e){toast('Copia la imagen y pulsa Ctrl+V');}},
  fotoSubir:()=>{$('#layer').innerHTML='';$('#fileFoto').click();},
  fotoAjustar:()=>editorFoto(fotoId,srcFoto(fotoId)),
@@ -3019,14 +3023,16 @@ window.addEventListener('online',()=>flush());
 
 /* Pegar o arrastrar imágenes (pantallazos) */
 document.addEventListener('click',e=>{if(e.target&&e.target.id==='fileFoto')window.__fotoTs=Date.now();},true);
+function fijarPend(f){window.__pendImg=f;window.__pendUrl=URL.createObjectURL(f);render();toast('Foto lista: ahora rellena los datos y pulsa «Añadir»');}
+function usarPendOElegir(id){const f=window.__pendImg;window.__pendImg=null;if(f)setTimeout(()=>subirFoto(id,f),80);else setTimeout(()=>$('#fileFoto').click(),60);}
 function destinoFoto(){const modalFoto=$('#layer').innerHTML.includes('data-act="fotoSubir"');if(fotoId&&(modalFoto||Date.now()-(window.__fotoTs||0)<120000))return {tipo:'foto',id:fotoId};if(view==='medEdit'&&window.__medFoto&&ME)return {tipo:'med'};return null;}
 async function recibirImagen(file){const d=destinoFoto();if(!d||!file)return false;window.__fotoTs=0;
   if(d.tipo==='foto'){$('#layer').innerHTML='';await subirFoto(d.id,file);}
   else{toast('Subiendo foto…');const blob=await reducir(file,900);const url=await subirFotoSuelta(blob,'med');if(url){ME.medicinas[__medFoto.i][__medFoto.k]=url;render();}}
   return true;}
-document.addEventListener('paste',async e=>{const it=[...(e.clipboardData||{}).items||[]].find(x=>x.type&&x.type.startsWith('image/'));if(!it)return;const f=it.getAsFile();if(destinoFoto()){e.preventDefault();await recibirImagen(f);}else toast('Abre primero la foto de un elemento (Ajustes → Fotos) y pega ahí');});
-document.addEventListener('dragover',e=>{if(destinoFoto())e.preventDefault();});
-document.addEventListener('drop',async e=>{const f=[...(e.dataTransfer||{}).files||[]].find(x=>x.type.startsWith('image/'));if(f&&destinoFoto()){e.preventDefault();await recibirImagen(f);}});
+document.addEventListener('paste',async e=>{const it=[...(e.clipboardData||{}).items||[]].find(x=>x.type&&x.type.startsWith('image/'));if(!it)return;const f=it.getAsFile();if(destinoFoto()){e.preventDefault();await recibirImagen(f);}else if(document.querySelector('.pastezona')){e.preventDefault();fijarPend(f);}else toast('Abre primero la foto de un elemento (Ajustes → Fotos) y pega ahí');});
+document.addEventListener('dragover',e=>{if(destinoFoto()||document.querySelector('.pastezona'))e.preventDefault();});
+document.addEventListener('drop',async e=>{const f=[...(e.dataTransfer||{}).files||[]].find(x=>x.type.startsWith('image/'));if(f&&destinoFoto()){e.preventDefault();await recibirImagen(f);}else if(f&&document.querySelector('.pastezona')){e.preventDefault();fijarPend(f);}});
 if(!document.getElementById('fileFoto')){const fi=document.createElement('input');fi.type='file';fi.id='fileFoto';fi.accept='image/*';fi.style.display='none';document.body.appendChild(fi);}
 initSb(); render(); comprobarPersona(); pull().then(()=>{latido();tiempoReal();});
 /* Tiempo real: cambios de presencia, eventos y ejercicios al instante (si está activado en Supabase) */
@@ -3043,9 +3049,10 @@ function tiempoReal(){
 /* App instalable (icono en el móvil, la tablet o el PC) */
 let instalarEvt=null;
 const esApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-const APP_VERSION='v60';
+const APP_VERSION='v61';
 /* Novedades que se muestran una vez al actualizar (la más reciente primero) */
 const NOVEDADES={
+ v61:['<b>Pantallazos al añadir elementos nuevos:</b> en «Añadir un elemento nuevo con foto» (y en «Añadir un objeto nuevo» de cada ejercicio) puedes pegar el pantallazo (Ctrl+V), arrastrarlo o pulsar «Pegar pantallazo» antes de añadir.'],
  v60:['<b>Sin repeticiones:</b> en cada ejercicio no se repite un objeto, foto, frase o pregunta hasta que hayan salido todos los demás. La cuenta es común para toda la familia.','<b>Avisos de novedades acumulados:</b> si te perdiste alguna versión, aquí ves todas sus novedades. Pulsa «No volver a mostrar» para que deje de salir.'],
  v59:['<b>Fotos desde pantallazos:</b> en el ordenador podéis pegar una imagen copiada (Ctrl+V) o arrastrarla, en vez de buscar el archivo. En la ventana de fotos de cada elemento hay un botón «Pegar pantallazo».'],
  v58:['<b>Tiempo de ejercicio:</b> deja de contar con la app en segundo plano o tras 30 segundos sin tocar nada (salvo en la conversación y en categorías mientras corre su reloj). Ningún ejercicio suma más de 12 minutos.',
