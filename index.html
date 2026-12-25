@@ -398,6 +398,12 @@ nav.bottom{display:none}
 .prbg{width:100%;height:auto;max-height:240px}.prbt td,.prbt th{text-align:center}.prbt td:first-child{text-align:left}
 .nofotoB{display:grid;place-items:center;width:100%;height:100%;color:#2e8b57;font-weight:800;font-size:.8rem;border:2px dashed #9cc9b4;border-radius:10px;background:#f3faf6}
 .btn:disabled{opacity:.45;cursor:not-allowed}
+.upd-ico{width:58px;height:58px;border-radius:50%;margin:0 auto;display:grid;place-items:center;background:#2e8b57;color:#fff;font-size:1.8rem;font-weight:900;box-shadow:0 6px 16px rgba(46,139,87,.3)}
+.sinobox{display:flex;gap:22px;justify-content:center;margin-top:14px}.sinobox span{min-width:120px;padding:18px 26px;border-radius:18px;background:linear-gradient(180deg,#fff,#f3f0e8);border:1px solid #e2dccf;box-shadow:0 2px 0 #e0d8c8,0 10px 22px rgba(30,40,35,.12);font-size:2.2rem;font-weight:800;color:#24352f;text-align:center;letter-spacing:.01em}
+.medcard .medfotos{display:flex;gap:16px;flex-wrap:wrap;margin:10px 0}.medfoto{text-align:center;font-size:.8rem}.medfimg{width:130px;height:110px;border-radius:12px;border:1px solid #e0d9cc;background:#fff;overflow:hidden;padding:0;cursor:pointer;display:grid;place-items:center;margin:4px 0}.medfimg img{width:100%;height:100%;object-fit:contain}.medfimg span{color:#2e8b57;font-weight:800}
+.medform{display:grid;grid-template-columns:1fr 1fr;gap:10px}.medform label{display:flex;flex-direction:column;gap:3px}.medform input,.medform textarea{padding:8px;border-radius:8px;border:1px solid #d9d2c4;font:inherit}@media(max-width:600px){.medform{grid-template-columns:1fr}}
+.medmom{display:flex;gap:14px;flex-wrap:wrap;margin-top:4px}.medmom label{display:flex;gap:6px;align-items:center}.medmom input{width:18px;height:18px}
+.medguardar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0 30px}.medguardar .btn{margin:0}
 </style>
 </head>
 <body>
@@ -574,7 +580,7 @@ window.MEDICINAS_DATOS_EMB.medicinas.forEach(m=>{['caja','pastilla'].forEach(k=>
     const medsDe = id => D.medicinas.filter(m => m.momentos.includes(id));
     const tomaDe = (mid, x) => window.__medToma ? window.__medToma(mid, x) : null;
     el.__repintar = () => pintar();
-    const img = f => f ? `<img src="${esc(/^data:/.test(f) ? f : ruta + f)}" alt="" loading="lazy">` : '<span style="font-size:50px"></span>';
+    const img = f => f ? `<img src="${esc(/^(data:|https?:|blob:)/.test(f) ? f : ruta + f)}" alt="" loading="lazy">` : '<span style="font-size:50px"></span>';
 
     function pintar() {
       const M = D.momentos.find(m => m.id === sel), lista = medsDe(sel);
@@ -1334,6 +1340,11 @@ function pedirPersona(cb,obligatorio){
   ${obligatorio?'':'<button class="btn ghost" style="margin-top:10px;width:100%" data-act="cerrarModal">Cancelar</button>'}</div></div>`;
   window.__personaCb=cb;
 }
+function avisoVersion(){if(!persona||view==='run'||view==='prueba'||$('#layer').innerHTML)return;const v=localStorage.getItem('hablamos_ver');if(v===APP_VERSION)return;localStorage.setItem('hablamos_ver',APP_VERSION);
+  const n=NOVEDADES[APP_VERSION]||[];
+  $('#layer').innerHTML=`<div class="modal"><div class="card"><div class="upd-ico">✓</div><h2 style="margin:6px 0 4px;text-align:center">Se ha instalado una nueva actualización</h2><p class="small muted" style="text-align:center;margin-top:0">Versión ${APP_VERSION}</p>
+   ${n.length?`<p style="margin-bottom:4px"><b>Novedades:</b></p><ul>${n.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
+   <button class="btn big" style="width:100%;margin-top:10px" data-act="cerrarModal">Entendido</button></div></div>`;}
 function comprobarPersona(){
   if(!persona||sessionStorage.getItem('hablamos_ses_persona')!=='1')pedirPersona(null,true);
 }
@@ -1415,7 +1426,7 @@ const pctR=r=>r.total>0?Math.round(100*((r.ok||0)+0.5*(r.pista||0))/r.total):nul
 /* ---------------- Navegación ---------------- */
 const NAV_LAT=[['pruebas','','Modo pruebas']];
 if(window.ICO_EQ)ICO.equipo=ICO_EQ;
-const NAV=[['inicio','','Inicio'],['equipo','','Equipo'],['semana','','Semana'],['ejercicios','','Catálogo'],['progreso','','Progreso'],['medicinas','','Medicinas'],['saber','','Saber más'],['ajustes','','Ajustes']];
+const NAV=[['inicio','','Inicio'],['equipo','','Equipo'],['ejercicios','','Catálogo'],['progreso','','Progreso'],['medicinas','','Medicinas'],['saber','','Saber más'],['ajustes','','Ajustes']];
 function paintNav(){
   const on=v=>view===v||((view==='dia'||view==='prueba')&&v==='progreso')||(view==='detalle'&&v===(detDesde==='cat'?'ejercicios':'inicio'))||(view==='run'&&v==='ejercicios');
   const ic=(v,i)=>ICO[v]?`<img class="nico" src="${ICO[v]}" alt="">`:i;
@@ -1435,6 +1446,7 @@ function render(){
   cerrarSesVieja();
   const clave=view+'|'+(run&&run.ex||'');if(clave!==ultimaVista){ultimaVista=clave;requestAnimationFrame(()=>window.scrollTo(0,0));clearTimeout(latT);latT=setTimeout(()=>latido(),800);}
   try{revisarSesiones();}catch(e){}
+  setTimeout(()=>{try{avisoVersion();avisoFotos();}catch(e){}},700);
   setTimeout(()=>{try{revisarCambios();}catch(e){}},500);
   paintNav();
   const m=$('#main');
@@ -1453,7 +1465,8 @@ function render(){
   else if(view==='ajustes')m.innerHTML=top+vAjustes();
   else if(view==='pruebas')m.innerHTML=top+vPruebas();
   else if(view==='equipo')m.innerHTML=top+vEquipo();
-  else if(view==='medicinas')m.innerHTML=top+'<div id="seccion-medicinas"></div>';
+  else if(view==='medicinas')m.innerHTML=top+'<div class="row" style="justify-content:flex-end;margin-bottom:8px"><button class="btn small sec" data-act="medEd">Editar medicinas</button></div><div id="seccion-medicinas"></div>';
+  else if(view==='medEdit')m.innerHTML=top+medEditHTML();
   paintTop();
   if(view==='medicinas'){const c=$('#seccion-medicinas');cargarMedicinas(c);}
 }
@@ -1471,7 +1484,8 @@ async function cargarMedicinas(c){
   if(view!=='medicinas')return;
   c=$('#seccion-medicinas')||c;
   // Datos: los de la carpeta medicinas/datos.js si existen (para poder editarlos); si no, la copia integrada
-  if(window.MEDICINAS_DATOS)MedicinasEmb.montar(c,{datos:MEDICINAS_DATOS,ruta:window.__medRuta||'medicinas/'});
+  if(A('medDatos'))MedicinasEmb.montar(c,{datos:medDatosMontar(),ruta:''});
+  else if(window.MEDICINAS_DATOS)MedicinasEmb.montar(c,{datos:MEDICINAS_DATOS,ruta:window.__medRuta||'medicinas/'});
   else MedicinasEmb.montar(c,{datos:MEDICINAS_DATOS_EMB,ruta:''});
   window.scrollTo(0,0);
 }
@@ -1549,9 +1563,7 @@ function vEquipo(){
   <div class="card chat"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Chat del equipo</h2><span class="small muted">${quien.length} personas</span></div>
    <div class="chatmsgs" id="chatMsgs">${chatHTML()}</div>
    <div class="chatin"><textarea id="chatTxt" rows="1" placeholder="Escribe un mensaje…">${esc(chatBorrador)}</textarea><button class="btn chatsend" data-act="enviarMsg" aria-label="Enviar">Enviar</button></div></div>
-  <details class="card actividad" ${nuevos?'open':''}><summary><h2 style="display:inline">Actividad y logros</h2> <span class="small muted">${E.length?E.length+' evento'+(E.length>1?'s':''):'sin eventos'}</span>${nuevos?` <span class="nuevo">${nuevos} nuevo${nuevos>1?'s':''}</span>`:''}</summary>
-   <p class="small muted">Aquí aparecen el inicio de la terapia, los logros, las subidas de nivel, los días completados y las sesiones que se quedaron sin hacer o incompletas. Al reaccionar, a quien hizo la terapia le aparece tu reacción en grande en la pantalla. Podéis borrar lo que ya hayáis visto.</p>
-   ${E.length?`<div class="evs">${E.slice(0,40).map(eventoHTML).join('')}</div><button class="btn small ghost" style="margin-top:10px" data-act="evLimpiar">Borrar toda la actividad</button>`:'<p class="muted">Todavía no hay actividad.</p>'}</details>
+
   ${notasHTML}
 `;
 }
@@ -1570,6 +1582,36 @@ function terapiaHTML(conBoton){const f=perfil().inicioTerapia;
   const d0=new Date(f+'T00:00'),h=new Date();h.setHours(0,0,0,0);const n=Math.round((h-d0)/864e5)+1, sem=Math.floor((n-1)/7)+1;
   return n<1?`<div class="terapia">La terapia empieza el <b>${fLarga(f,true)}</b></div>`
    :`<div class="terapia">Terapia iniciada el <b>${fLarga(f,true)}</b> · <b>día ${n}</b> · semana ${sem}</div>`;}
+/* ---------------- Editor de medicinas ---------------- */
+let ME=null;
+const MED_EJ={nombre:'Ej.: Eutirox 25 mcg',paraQue:'Ej.: Tiroides',cantidad:'Ej.: 1 pastilla',aspecto:'Ej.: Redonda, rosa clarito, con rayita',explicacion:'Ej.: Hormona del tiroides. Tomar en ayunas, 30 minutos antes de desayunar.'};
+const fotoMedKey=v=>{if(!v||!/^data:/.test(v))return v;const k=Object.keys(window.MEDICINAS_FOTOS_EMB||{}).find(k=>MEDICINAS_FOTOS_EMB[k]===v);return k||v;};
+const fotoMedSrc=v=>(window.MEDICINAS_FOTOS_EMB||{})[v]||v;
+function medBase(){const D=A('medDatos');if(D&&Array.isArray(D.medicinas))return D;const S=window.MEDICINAS_DATOS||MEDICINAS_DATOS_EMB;
+  return {persona:S.persona,momentos:S.momentos,medicinas:S.medicinas.map(m=>({...m,caja:fotoMedKey(m.caja),pastilla:fotoMedKey(m.pastilla),momentos:[...(m.momentos||[])]}))};}
+function medDatosMontar(){const D=medBase();return {...D,medicinas:D.medicinas.map(m=>({...m,caja:fotoMedSrc(m.caja),pastilla:fotoMedSrc(m.pastilla)}))};}
+function medEditHTML(){const D=ME;
+  return `<button class="btn ghost small" data-act="medEdCerrar">← Volver a Medicinas</button><h1 style="margin-top:10px">Editar medicinas</h1>
+   <p class="muted">Cambia los textos, las fotos y los momentos del día de cada medicina. En cada casilla tienes un ejemplo de lo que hay que poner. Los cambios los ve toda la familia al pulsar <b>Guardar</b>.</p>
+   ${D.medicinas.map((m,i)=>`<div class="card medcard"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">${esc(m.nombre||'Medicina nueva')}</h2><button class="btn small danger" data-act="medEdDel" data-i="${i}">Quitar</button></div>
+     <div class="medfotos">${['caja','pastilla'].map(k=>`<div class="medfoto"><div class="small muted">Foto de ${k==='caja'?'la caja':'la pastilla'}</div><button class="medfimg" data-act="medEdFoto" data-i="${i}" data-k="${k}">${m[k]?`<img src="${esc(fotoMedSrc(m[k]))}" alt="">`:'<span>＋ Subir foto</span>'}</button>${m[k]?`<button class="lnk" data-act="medEdFoto" data-i="${i}" data-k="${k}">cambiar</button> · <button class="lnk" data-act="medEdQuitaFoto" data-i="${i}" data-k="${k}">quitar</button>`:''}</div>`).join('')}</div>
+     <div class="medform">${[['nombre','Nombre y dosis'],['paraQue','Para qué es (corto)'],['cantidad','Cuánto se toma'],['aspecto','Cómo es la pastilla']].map(([f,t])=>`<label class="small">${t}<input data-me="${i}:${f}" value="${esc(m[f]||'')}" placeholder="${MED_EJ[f]}"></label>`).join('')}
+      <label class="small" style="grid-column:1/-1">Explicación<textarea data-me="${i}:explicacion" rows="2" placeholder="${MED_EJ.explicacion}">${esc(m.explicacion||'')}</textarea></label></div>
+     <div class="small" style="margin-top:8px"><b>¿Cuándo se toma?</b></div><div class="medmom">${D.momentos.map(mo=>`<label><input type="checkbox" data-mem="${i}:${mo.id}" ${(m.momentos||[]).includes(mo.id)?'checked':''}> ${esc(mo.nombre)}</label>`).join('')}</div></div>`).join('')}
+   <button class="btn sec" data-act="medEdAdd">＋ Añadir una medicina</button>
+   <div class="medguardar"><button class="btn big" data-act="medEdGuardar">Guardar cambios</button><button class="btn ghost" data-act="medEdCerrar">Cancelar</button>${A('medDatos')?`<button class="btn ghost small" data-act="medEdReset">Volver a la lista original</button>`:''}</div>`;}
+async function subirFotoSuelta(blob,pref){if(sb){const path=pref+'-'+Date.now()+'.jpg';const {error}=await sb.storage.from('fotos').upload(path,blob,{contentType:'image/jpeg',upsert:true});if(error){toast('No se pudo subir: '+error.message);return null;}return sb.storage.from('fotos').getPublicUrl(path).data.publicUrl;}
+  return await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(blob);});}
+/* ---------------- Aviso de fotos nuevas ---------------- */
+function fotosSubidas(){return Object.entries(DB.ajustes).filter(([k,x])=>k.startsWith('fup:')&&x&&x.v).map(([k,x])=>x.v).sort((a,b)=>a.ts-b.ts);}
+function avisoFotos(){if(!persona||view==='run'||view==='prueba'||$('#layer').innerHTML)return;const key='hablamos_fupvisto_'+persona,vis=localStorage.getItem(key);
+  if(!vis){localStorage.setItem(key,String(Date.now()));return;}
+  const N=fotosSubidas().filter(f=>f.ts>Number(vis)&&f.by&&f.by!==persona);localStorage.setItem(key,String(Date.now()));if(!N.length)return;
+  const por={};N.forEach(f=>{(por[f.by]=por[f.by]||[]).push(f.w||f.id);});
+  $('#layer').innerHTML=`<div class="modal"><div class="card"><h2 style="margin-top:0">Fotos nuevas en los ejercicios</h2><p class="small muted">Desde la última vez que entraste:</p>
+   <ul>${Object.entries(por).map(([n,L])=>`<li><b>${esc(n)}</b> ha subido ${L.length} foto${L.length>1?'s':''}: ${[...new Set(L)].map(esc).join(', ')}</li>`).join('')}</ul>
+   <div class="grid g2" style="margin-top:10px"><button class="btn sec" data-act="verFotosAj">Verlas en Ajustes</button><button class="btn" data-act="cerrarModal">Entendido</button></div></div></div>`;}
+
 /* ---------------- Índice global por áreas ---------------- */
 const AREAS=[['palabras','Encontrar palabras',.4,['nombrar','rasgos','familia','frases','completar']],['comp','Comprensión',.3,['senalar','ordenes','leer']],['conv','Frases y conversación',.2,['conversacion','categorias']],['escr','Escritura',.1,['escribir']]];
 const LVMULT=[1,1.15,1.3,1.45];
@@ -1607,10 +1649,8 @@ const prbC=()=>{const L=A('prbC');return (Array.isArray(L)?L:PRB_C).map(id=>obje
 const prbB=()=>{const L=A('prbB');return Array.isArray(L)?L:PRB_B;};
 const tieneFoto=id=>!!((A('fotos')||{})[id]||((A('galeria')||{})[id]||[]).length);
 function pruebas(){return Object.entries(DB.ajustes).filter(([k,x])=>k.startsWith('prb:')&&x&&x.v&&!x.v.del).map(([k,x])=>({id:k,...x.v})).sort((a,b)=>a.ts-b.ts);}
-function prbToca(){const P=pruebas();if(!P.length)return {toca:true,txt:'Hay que hacer la primera prueba (la base)'};
-  const ult=P[P.length-1],dias=(Date.now()-ult.ts)/864e5;
-  if(P.length===1)return dias>=2?{toca:true,txt:'Toca la segunda prueba de base'}:{toca:false,txt:'La segunda prueba de base, a partir del '+new Date(ult.ts+2*864e5).toLocaleDateString('es-ES',{weekday:'long',day:'numeric'})};
-  return dias>=7?{toca:true,txt:'Toca la prueba de control de esta semana'}:{toca:false,txt:'La próxima, a partir del '+new Date(ult.ts+7*864e5).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'})};}
+function prbToca(){const P=pruebas();if(!P.length&&A('prbOmitida'))return {toca:false,txt:'Se decidió seguir sin la prueba inicial. Podéis hacerla cuando queráis (por ejemplo, ahora como punto de partida, y otra al final de la terapia).'};if(!P.length)return {toca:true,txt:'Antes de empezar, conviene hacer la prueba de control inicial'};
+  return {toca:false,txt:'Prueba inicial hecha el '+new Date(P[0].ts).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'})+'. Repetidla <b>al final de la terapia</b> (o a mitad, si queréis ver cómo va) con el botón de abajo.'};}
 function grafPrb(P){if(P.length<1)return '';const W=640,H=200,pl=34,pr=10,pt=10,pb=26,n=P.length,x=i=>pl+(n===1?(W-pl-pr)/2:i*(W-pl-pr)/(n-1)),y=v=>pt+(H-pt-pb)*(1-v/100);
   const S=[['A','Practicadas','#2e8b57'],['B','No practicadas','#3b6fb6'],['C','Comprensión','#b5527d']];
   return `<svg viewBox="0 0 ${W} ${H}" class="prbg">${[0,25,50,75,100].map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="#eee"/><text x="${pl-6}" y="${y(v)+4}" font-size="10" text-anchor="end" fill="#888">${v}</text>`).join('')}
@@ -1618,23 +1658,23 @@ function grafPrb(P){if(P.length<1)return '';const W=640,H=200,pl=34,pr=10,pt=10,
    ${P.length>=3?S.map(([k,,c])=>{const pe=pend(P,k);if(!pe)return '';const t0=0,t1=(P[n-1].ts-P[0].ts)/864e5;const v0=Math.max(0,Math.min(100,pe.a)),v1=Math.max(0,Math.min(100,pe.a+pe.b*t1));return `<line x1="${x(0)}" y1="${y(v0)}" x2="${x(n-1)}" y2="${y(v1)}" stroke="${c}" stroke-width="2" stroke-dasharray="6 5" opacity=".55"/>`;}).join(''):''}
    ${S.map(([k,,c])=>{const pts=P.map((p,i)=>p[k]&&p[k].n?[x(i),y(100*p[k].ok/p[k].n)]:null).filter(Boolean);return `<polyline fill="none" stroke="${c}" stroke-width="3" points="${pts.map(q=>q.join(',')).join(' ')}"/>${pts.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="4" fill="${c}"/>`).join('')}`;}).join('')}</svg>
    <div class="tley">${S.map(([,t,c])=>`<span><i style="background:${c}"></i>${t}</span>`).join('')}</div>`;}
-function zPrb(P,k){const b=P.slice(0,2),u=P.slice(-2);const x1=b.reduce((a,p)=>a+p[k].ok,0),n1=b.reduce((a,p)=>a+p[k].n,0),x2=u.reduce((a,p)=>a+p[k].ok,0),n2=u.reduce((a,p)=>a+p[k].n,0);
+function zPrb(P,k){const b=P.slice(0,1),u=P.slice(-1);const x1=b.reduce((a,p)=>a+p[k].ok,0),n1=b.reduce((a,p)=>a+p[k].n,0),x2=u.reduce((a,p)=>a+p[k].ok,0),n2=u.reduce((a,p)=>a+p[k].n,0);
   if(!n1||!n2)return null;const p1=x1/n1,p2=x2/n2,pp=(x1+x2)/(n1+n2),se=Math.sqrt(pp*(1-pp)*(1/n1+1/n2));const z=se?(p2-p1)/se:0;
   const pv=2*(1-ncdf(Math.abs(z)));return {p1,p2,z,pv};}
 function ncdf(x){const t=1/(1+.2316419*x),d=.3989423*Math.exp(-x*x/2);return 1-d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));}
 function pend(P,k){const pts=P.map(p=>[(p.ts-P[0].ts)/864e5,100*p[k].ok/p[k].n]);const n=pts.length;if(n<3)return null;const mx=pts.reduce((a,q)=>a+q[0],0)/n,my=pts.reduce((a,q)=>a+q[1],0)/n;const sxx=pts.reduce((a,q)=>a+(q[0]-mx)**2,0);if(!sxx)return null;const b=pts.reduce((a,q)=>a+(q[0]-mx)*(q[1]-my),0)/sxx;return {b,a:my-b*mx};}
-function lecturaPrb(P){if(P.length<3)return '<p class="small muted">Con las 2 pruebas de base y al menos 2 semanas más se podrá decir si hay mejora real. La línea discontinua es la tendencia.</p>';
-  const txt=[['A','las palabras practicadas'],['B','las palabras no practicadas'],['C','la comprensión']].map(([k,t])=>{if(P.length<4)return null;const Z=zPrb(P,k);if(!Z)return null;const pr=Math.round(Z.p1*100)+' % → '+Math.round(Z.p2*100)+' %';const pc=Z.pv<.01?'menos del 1 %':Math.round(Z.pv*100)+' %';const pe=pend(P,k);const tr=pe?` · tendencia: ${pe.b*30>=0?'+':''}${Math.round(pe.b*30)} puntos al mes`:'';
-    return Z.pv<.05?`<li><b>${Z.z>0?'Mejora':'Bajada'} en ${t}</b>: ${pr} (base frente a las 2 últimas). Probabilidad de que sea casualidad: ${pc}${tr}.${Z.z<0?' Comentadlo con la logopeda.':''}</li>`:`<li>Sin cambio claro en ${t}: ${pr}. Probabilidad de que sea casualidad: ${pc}${tr}.</li>`;}).filter(Boolean);
+function lecturaPrb(P){if(P.length<2)return '<p class="small muted">Cuando se repita la prueba (al final de la terapia) se comparará con la inicial.</p>';
+  const txt=[['A','las palabras practicadas'],['B','las palabras no practicadas'],['C','la comprensión']].map(([k,t])=>{const Z=zPrb(P,k);if(!Z)return null;const pr=Math.round(Z.p1*100)+' % → '+Math.round(Z.p2*100)+' %';const pc=Z.pv<.01?'menos del 1 %':Math.round(Z.pv*100)+' %';const pe=pend(P,k);const tr=pe?` · tendencia: ${pe.b*30>=0?'+':''}${Math.round(pe.b*30)} puntos al mes`:'';
+    return Z.pv<.05?`<li><b>${Z.z>0?'Mejora':'Bajada'} en ${t}</b>: ${pr} . Probabilidad de que sea casualidad: ${pc}${tr}.${Z.z<0?' Comentadlo con la logopeda.':''}</li>`:`<li>Sin cambio claro en ${t}: ${pr}. Probabilidad de que sea casualidad: ${pc}${tr}.</li>`;}).filter(Boolean);
   return txt.length?`<ul class="small">${txt.join('')}</ul><p class="small muted">Se considera un cambio real cuando la probabilidad de que sea casualidad es menor del 5 %. Si mejoran las no practicadas, está recuperando lenguaje, no solo aprendiéndose las fotos: es la mejor señal.</p>`:'<p class="small muted">Hace falta una prueba más para poder comparar.</p>';}
 function vControl(){const P=pruebas(),T=prbToca(),B=prbB(),sinF=B.filter(b=>!tieneFoto(b.id));
-  const fila=p=>`<tr><td>${new Date(p.ts).toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'})}${P.indexOf(p)<2?' <span class="edtag">base</span>':''}</td><td>${esc(p.by||'')}</td>${['A','B','C'].map(k=>`<td><b>${p[k].ok}</b>/${p[k].n}</td>`).join('')}<td><button class="lnk" data-act="prbDel" data-id="${p.id}">borrar</button></td></tr>`;
-  return `<div class="card"><h2 style="margin-top:0">Prueba de control semanal</h2>
-   <p class="small">Es la medida más fiable de si mejora. Se hace <b>una vez a la semana</b>, aparte de las sesiones, en unos 12–14 minutos: siempre las mismas palabras, <b>sin pistas ni correcciones</b>. Si no lo dice en unos 10 segundos, es fallo. Las 2 primeras pruebas son la base (con 2–3 días entre ellas). Mejor no hacerla justo después de una sesión.</p>
+  const fila=p=>`<tr><td>${new Date(p.ts).toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'})}${P.indexOf(p)===0?' <span class="edtag">inicial</span>':''}</td><td>${esc(p.by||'')}</td>${['A','B','C'].map(k=>`<td><b>${p[k].ok}</b>/${p[k].n}</td>`).join('')}<td><button class="lnk" data-act="prbDel" data-id="${p.id}">borrar</button></td></tr>`;
+  return `<div class="card"><h2 style="margin-top:0">Prueba de control</h2>
+   <p class="small">Es la medida más fiable de si mejora. Se hace <b>al empezar la terapia</b> (prueba inicial) y <b>al terminarla</b>, aparte de las sesiones, en unos 12–14 minutos: siempre las mismas palabras, <b>sin pistas ni correcciones</b>. Si no lo dice en unos 10 segundos, es fallo. Se puede repetir a mitad de la terapia para ver cómo va. Mejor no hacerla justo después de una sesión.</p>
    <ul class="small"><li><b>A · Practicadas:</b> 20 objetos que salen en los ejercicios.</li><li><b>B · No practicadas:</b> 20 palabras que no salen nunca en los ejercicios.</li><li><b>C · Comprensión:</b> «¿Dónde está…?» con 4 fotos, 12 objetos.</li></ul>
    <div class="prbtoca ${T.toca?'si':''}">${T.toca?'<b>'+T.txt+'</b>':T.txt}</div>
    ${sinF.length?`<div class="aviso-ayer" style="margin-top:10px"><b>Faltan fotos para la parte B:</b> ${sinF.map(b=>esc(b.w)).join(', ')}. Súbelas abajo en «Palabras de la prueba».</div>`:''}
-   <button class="btn big" style="margin-top:12px" data-act="prbEmpezar" ${sinF.length?'disabled':''}>Hacer la prueba ahora</button></div>
+   <button class="btn big" style="margin-top:12px" data-act="prbEmpezar" ${sinF.length?'disabled':''}>${P.length?'Hacer la prueba de control (final o intermedia)':'Hacer la prueba inicial'}</button></div>
    ${P.length?`<div class="card"><h2 style="margin-top:0">Evolución</h2>${grafPrb(P)}${lecturaPrb(P)}<div class="scroll"><table class="prbt"><tr><th>Fecha</th><th>Quién</th><th>A Practicadas</th><th>B No practicadas</th><th>C Comprensión</th><th></th></tr>${P.slice().reverse().map(fila).join('')}</table></div></div>`:''}
    <div class="card"><details class="edlist" ${window.__prbEd?'open':''}><summary><b>Palabras de la prueba</b> <span class="small muted">(editables)</span></summary>
     <p class="small muted">Para que las pruebas se puedan comparar, cambiad las palabras solo antes de empezar o si una foto no sirve. Las de la parte B no salen nunca en los ejercicios.</p>
@@ -1646,7 +1686,7 @@ function vPrueba(){const t=PR.items[PR.i],N=PR.items.length;
   const head=`<div class="practica-bar pplan" style="background:#eef3fb;border-color:#b9cbe8"><div><b>Prueba de control</b> · ${PR.i+1} de ${N} · sin pistas ni correcciones</div><button class="btn small ghost" data-act="prbSalir">Salir sin guardar</button></div>`;
   if(t.k==='nom')return head+famBox('Señala la foto y pregunta solo: <b>«¿Qué es esto?»</b>. Espera unos 10 segundos. <b>No des pistas ni digas si está bien.</b>')+`<div class="stage"><div class="pic">${picHTML(t.o.id,'')}</div></div>
     <div class="score" style="grid-template-columns:1fr 1fr"><button class="s-ok" data-act="prbM" data-r="1"><span>✓</span>Lo dice</button><button class="s-ko" data-act="prbM" data-r="0"><span>✕</span>No lo dice</button></div><p class="small muted" style="text-align:center">Respuesta: ${spoil(esc(t.o.w))}</p>`;
-  return head+famBox(`Di en voz alta: <b>«¿Dónde está ${spoil(dondeEsta(t.o.w))}?»</b> y deja que toque una foto. Sin señalar ni ayudar.`)+`<div class="stage"><div class="choices n4">${t.ops.map(o=>`<button class="choice" data-act="prbPick" data-id="${o.id}">${picHTML(o.id,'')}</button>`).join('')}</div></div>`;}
+  return head+famBox(`Di en voz alta: <b>«¿Dónde ${dondeEsta(t.o.w)}?»</b> y deja que toque una foto. Sin señalar ni ayudar.`)+`<div class="stage"><div class="choices n4">${t.ops.map(o=>`<button class="choice" data-act="prbPick" data-id="${o.id}">${picHTML(o.id,'')}</button>`).join('')}</div></div>`;}
 
 /* ---------------- Turnos (cuadrante) ---------------- */
 const FR={n:'Noche',t:'Tarde',m:'Mañana'}, FRORD=['n','t','m'];
@@ -1897,8 +1937,7 @@ function vInicio(){
   return `${persona?`<h1>Hola, ${esc(persona)} </h1><p class="muted">Hoy practicas con ${esc(p.nombre)} · ${new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'})} · <a href="#" data-act="cambiarPersona">¿No eres ${esc(persona)}?</a></p>`:`<h1>Hola </h1><p class="muted">${new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'})}</p><button class="btn" data-act="cambiarPersona" style="margin-bottom:14px">¿Quién acompaña hoy a ${esc(p.nombre)}?</button>`}
   ${!sb&&CONFIG.SUPABASE_URL?`<div class="aviso-ayer" style="background:#fff8e6;border-color:#e8c56b;color:#5c4400"><b>Sin conexión con la base de datos.</b> Aquí no se ven los registros ni las fotos de la familia. Abre la app desde su dirección web o el icono instalado.</div>`:''}
   ${terapiaHTML(true)}
-  ${perfil().inicioTerapia&&prbToca().toca?`<div class="prbaviso"><div><b>Prueba de control</b> · ${prbToca().txt}. Son unos 12–14 minutos, aparte de la sesión.</div><button class="btn small" data-act="irControl">Ir a la prueba</button></div>`:''}
-  ${ayerHTML()}
+  ${perfil().inicioTerapia&&prbToca().toca?`<div class="prbaviso"><div><b>Prueba de control inicial</b> · ${prbToca().txt}. Son unos 12–14 minutos.</div><div class="row" style="gap:6px"><button class="btn small" data-act="irControl">Ir a la prueba</button><button class="btn small ghost" data-act="prbOmitir">Seguir sin la prueba</button></div></div>`:''}
   ${metaHTML()}
   <div>${planHTML(plan,true,'Plan de hoy',new Date())}
     <details class="card plan-man"><summary><h2 style="display:inline">Plan de mañana</h2></summary>
@@ -2202,7 +2241,7 @@ function vRun(){
   }else if(t.k==='choice'){
     const lee=run.ex==='leer';
     const fam= lee?(run.lv===0?`Señala la tarjeta y léela en voz alta: <b>“${esc(t.t.w.toUpperCase())}”</b>. Luego: “¿Cuál es?”`:`Señala la tarjeta y di solo: <b>“¿Cuál es?”</b> (no la leas tú).`)
-      :`Di en voz alta: <b>“¿Dónde ${spoil(dondeEsta(t.t.w))}?”</b> Sin señalar. <span class="small muted">(Toca el texto borroso para verlo. Si no lo sabe, pulsa ✕.)</span>`;
+      :`Di en voz alta: <b>“¿Dónde ${dondeEsta(t.t.w)}?”</b> Sin señalar. <span class="small muted">(Si no lo sabe, pulsa ✕.)</span>`;
     body=famBox(fam+` <span class="small muted">Si toca la buena a la primera, se marca solo.</span>`)+
      `<div class="stage">${lee?`<div class="word" style="background:#fff;border:3px solid var(--ink);border-radius:16px;padding:10px 26px">${esc(t.t.w.toUpperCase())}</div>`:''}
       <div class="choices n${t.ops.length}">${t.ops.map(o=>`<button class="choice" data-act="pick" data-id="${o.id}" id="ch_${o.id}">${picHTML(o.id,o.e)}</button>`).join('')}</div></div>`+
@@ -2210,7 +2249,7 @@ function vRun(){
   }else if(t.k==='orden'){
     body=famBox('Lee la orden una vez, clara, sin hacer gestos.')+`<div class="stage"><div class="sent">“${esc(t.txt)}”</div></div>`+scoreBtns();
   }else if(t.k==='sino'){
-    body=famBox(`Haz la pregunta.`)+`<div class="stage"><div class="sent">${esc(t.q)}</div>${resp(t.a)}<div class="row" style="justify-content:center"><span class="word" style="font-size:2.2rem">SÍ</span><span style="width:30px"></span><span class="word" style="font-size:2.2rem">NO</span></div></div>`+scoreBtns();
+    body=famBox(`Haz la pregunta.`)+`<div class="stage"><div class="sent">${esc(t.q)}</div>${resp(t.a)}<div class="sinobox"><span>Sí</span><span>No</span></div></div>`+scoreBtns();
   }else if(t.k==='nombrar'){
     const cues=[t.t.uso&&`Para qué sirve: <b>${esc(t.t.uso)}</b>`,t.t.frase&&`Completa: <b>${esc(t.t.frase)}</b>`,`Primera sílaba: <b>${esc(silaba(t.t.w))}…</b>`,`La palabra: <b>${esc(t.t.w)}</b> (que la repita)`].filter(Boolean);
     body=famBox('Pregunta “¿Qué es esto?” y espera 5–10 segundos. Si no sale, toca la bombilla y lee la pista.')+
@@ -2267,7 +2306,7 @@ function resp(txt){const t=run&&run.trials[run.i];if(t)t._r=txt;return '';}
 const BULB=`<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21.5h4"/><path d="M12 2.5a6.5 6.5 0 0 0-3.9 11.7c.6.5.9 1.2.9 2V16.5h6v-.3c0-.8.3-1.5.9-2A6.5 6.5 0 0 0 12 2.5z"/></svg>`;
 const bulbBtn=(n,max)=>n<max?`<button class="bulb" data-act="pista" title="Dar pista" aria-label="Dar pista">${BULB}${n?`<span class="bn">${n}</span>`:''}</button>`:'';
 const spoil=txt=>`<span class="spoil" onclick="this.classList.add('on')" title="Toca para ver">${txt}</span>`;
-function flashResp(){const t=run&&run.trials[run.i];if(!t||!t._r)return;const d=document.createElement('div');d.className='flashresp';d.innerHTML=`<span>Respuesta</span>${esc(t._r)}`;document.body.appendChild(d);setTimeout(()=>d.remove(),2200);}
+function flashResp(){return;const t=run&&run.trials[run.i];if(!t||!t._r)return;const d=document.createElement('div');d.className='flashresp';d.innerHTML=`<span>Respuesta</span>${esc(t._r)}`;document.body.appendChild(d);setTimeout(()=>d.remove(),2200);}
 function mark(r){
   const t=run.trials[run.i];
   run.res[run.i]=r; if(r==='ok')burst('');
@@ -2431,7 +2470,7 @@ function grafProg(G,M){
   let tg='';
   if(porEx){
     const conDatos=EX.map(e=>e.id).filter(id=>COLEX[id]&&G.some(g=>pctEx(g,id)!=null));
-    tg=`<div class="small muted" style="margin-top:6px"><b>Líneas por ejercicio</b> · toca para activar o quitar</div><div class="tgl">
+    tg='';const _tgOld=`<div class="small muted" style="margin-top:6px"><b>Líneas por ejercicio</b> · toca para activar o quitar</div><div class="tgl">
      <button class="${F.min?'on':''}" data-act="pmin" style="${F.min?'border-color:#8a8478':''}"><i style="background:${F.min?'#8a8478':'#ccc'}"></i>Minutos</button>
      <button class="${F.gen?'on':''}" data-act="plin" data-id="gen" style="${F.gen?'border-color:#2f5d50':''}"><i style="background:${F.gen?'#2f5d50':'#ccc'}"></i>General</button>
      ${conDatos.map(id=>{const on=F.lin.includes(id);return `<button class="${on?'on':''}" data-act="plin" data-id="${id}" style="${on?'border-color:'+COLEX[id]:''}"><i style="background:${on?COLEX[id]:'#ccc'}"></i>${esc(EXM[id].n)}</button>`;}).join('')}
@@ -2477,7 +2516,7 @@ function tablaProg(G,M){
    ${progF.ex==='todos'?exs.map(id=>`<tr><td>${EXM[id].n}</td>${G.map((g,i)=>cel(g.ex[id],id,flecha(G,i,id))).join('')}</tr>`).join(''):''}
   </table></div><p class="small muted">Verde: 80% o más · Amarillo: 60–79% · Rojo: menos del 60%. El cambio compara cada columna con la anterior: es la media de lo que sube o baja cada ejercicio hecho en las dos (cada ejercicio cuenta igual, haya tenido más o menos intentos). Las flechas de cada casilla son la diferencia de ese ejercicio con la vez anterior. Las columnas en rojo son días incompletos o sin práctica.</p>`;
 }
-function secProgHTML(){const T=prbToca();return `<div class="segs progsec"><button class="seg ${progF.sec!=='control'?'on':''}" data-act="pf" data-k="sec" data-v="diario">Ejercicios diarios</button><button class="seg ${progF.sec==='control'?'on':''}" data-act="pf" data-k="sec" data-v="control">Prueba de control${T.toca?' <span class="navbadge" style="position:static">!</span>':''}</button></div>`;}
+function secProgHTML(){if(!perfil().inicioTerapia)return '';const T=prbToca();return `<div class="segs progsec"><button class="seg ${progF.sec!=='control'?'on':''}" data-act="pf" data-k="sec" data-v="diario">Ejercicios diarios</button><button class="seg ${progF.sec==='control'?'on':''}" data-act="pf" data-k="sec" data-v="control">Prueba de control${T.toca?' <span class="navbadge" style="position:static">!</span>':''}</button></div>`;}
 function vProgreso(){
   const F=progF, fam=perfil().familiares, M=metricaInfo(), G=gruposProg();
   const vals=G.map(g=>M.v(g)).filter(v=>v!=null);
@@ -2488,7 +2527,7 @@ function vProgreso(){
   const porP=fam.map(f=>{const S=DB.sesiones.filter(s=>s.persona===f);return [f,S.length,Math.round(S.reduce((a,s)=>a+s.segundos,0)/60)];});
   const hist=[...DB.resultados].reverse().slice(0,60);
   const grpNom={sesion:'sesiones',dia:'días',semana:'semanas',mes:'meses'}[F.grp];
-  if(progF.sec==='control')return `<h1>Progreso</h1>${secProgHTML()}${vControl()}`;
+  if(progF.sec==='control'&&perfil().inicioTerapia)return `<h1>Progreso</h1>${secProgHTML()}${vControl()}`;
   return `<h1>Progreso</h1>${secProgHTML()}${terapiaHTML()}${indiceHTML()}
   <div class="card">
    <div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2 style="margin-bottom:2px">${M.nom}</h2><p class="small muted" style="margin:0">${M.max===100?'Aciertos más la mitad de las respuestas con pista, sobre el total.':''} ${F.ex==='todos'?'Todos los ejercicios':EXM[F.ex].n} · ${F.per==='todos'?'toda la familia':esc(F.per)} · ${F.n>0?'últimas '+F.n:'todas las'} ${grpNom}</p></div>
@@ -2727,6 +2766,7 @@ async function subirBlob(id,blob,reemplaza){
   const G={...(A('galeria')||{})}; let L=galeria(id);
   if(reemplaza&&L.includes(reemplaza))L=L.map(u=>u===reemplaza?url:u); else L.push(url);
   G[id]=L; setA('galeria',G); setA('fotos',{...(A('fotos')||{}),[id]:url});
+  if(persona&&!PRUEBAS)setA('fup:'+Date.now().toString(36),{by:persona,ts:Date.now(),id,w:nombreFoto(id)});
   toast('Foto guardada y en uso'); render(); abrirFoto(id);
 }
 function reducir(file,max){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const s=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);c.toBlob(b=>res(b),'image/jpeg',.82);};img.onerror=rej;img.src=URL.createObjectURL(file);});}
@@ -2821,6 +2861,7 @@ const ACT={
  nuevoTipo:d=>{window.__nuevoTipo=d.v;render();},
  tCnt:d=>{TC.cntVis=d.v==='1';render();},
  tFiltro:d=>{TC.filtro=d.v||'';render();},
+ prbOmitir:()=>preguntar('¿Seguir sin la prueba inicial?','Podéis seguir con la terapia normalmente. La prueba de control sigue disponible en Progreso → Prueba de control, para hacerla cuando queráis.',[['Sí, seguir sin ella',()=>{setA('prbOmitida',{by:persona||'',ts:Date.now()});render();}],['Cancelar',null,'ghost']]),
  irControl:()=>{progF.sec='control';view='progreso';render();},
  prbEmpezar:()=>{if(!persona){pedirPersona(()=>ACT.prbEmpezar());return;}const Aa=prbA(),Bb=prbB(),Cc=prbC();const pool=objetos();
    const nom=shuffle([...Aa.map(o=>({k:'nom',g:'A',o})),...Bb.map(o=>({k:'nom',g:'B',o}))]);
@@ -2839,6 +2880,16 @@ const ACT={
  prbTog:d=>{window.__prbEd=true;const L=(d.k==='prbA'?prbA():prbC()).map(o=>o.id);const i=L.indexOf(d.o);if(i>=0)L.splice(i,1);else L.push(d.o);setA(d.k,L);render();},
  prbBDel:d=>{window.__prbEd=true;const L=[...prbB()];L.splice(+d.i,1);setA('prbB',L);render();},
  prbBAdd:()=>{window.__prbEd=true;const w=(($('#prbBw')||{}).value||'').trim().toLowerCase();if(!w)return toast('Escribe la palabra');const c=(($('#prbBc')||{}).value||'').trim().toLowerCase()||'otros';const id='pb_'+slug(w);if(prbB().some(b=>b.id===id))return toast('Ya está');setA('prbB',[...prbB(),{id,w,cat:c,e:''}]);render();fotoId=id;setTimeout(()=>$('#fileFoto').click(),60);},
+ medEd:()=>{ME=JSON.parse(JSON.stringify(medBase()));view='medEdit';render();},
+ medEdCerrar:()=>{ME=null;view='medicinas';render();},
+ medEdAdd:()=>{ME.medicinas.push({nombre:'',paraQue:'',explicacion:'',cantidad:'',aspecto:'',caja:'',pastilla:'',momentos:[]});render();setTimeout(()=>{const L=document.querySelectorAll('.medcard');L[L.length-1]?.scrollIntoView({behavior:'smooth'});},60);},
+ medEdDel:d=>preguntar('¿Quitar esta medicina?','Se quita al guardar.',[['Sí, quitar',()=>{ME.medicinas.splice(+d.i,1);render();}],['Cancelar',null,'ghost']]),
+ medEdFoto:d=>{window.__medFoto={i:+d.i,k:d.k};$('#fileMed').click();},
+ medEdQuitaFoto:d=>{ME.medicinas[+d.i][d.k]='';render();},
+ medEdGuardar:()=>{if(!persona){pedirPersona(()=>ACT.medEdGuardar());return;}const L=ME.medicinas.filter(m=>(m.nombre||'').trim());if(L.some(m=>!(m.momentos||[]).length))return toast('Marca en cada medicina cuándo se toma');
+   setA('medDatos',{...ME,medicinas:L.map(m=>({...m,nombre:m.nombre.trim()}))});ME=null;view='medicinas';toast('Medicinas guardadas');render();},
+ medEdReset:()=>preguntar('¿Volver a la lista original?','Se pierden los cambios hechos en las medicinas.',[['Sí',()=>{setA('medDatos',null);ME=null;view='medicinas';render();}],['Cancelar',null,'ghost']]),
+ verFotosAj:()=>{$('#layer').innerHTML='';view='ajustes';render();},
  fotoNav:d=>{const t=run.trials[run.i];t.gi=((t.gi||0)+Number(d.v)+1000)%1000;render();},
  pista:()=>{run.trials[run.i].pistas++;render();},
  nombrado:()=>{flashResp();mark(run.trials[run.i].pistas?'pista':'ok');},
@@ -2879,7 +2930,7 @@ const ACT={
  galAjustar:d=>{const o=__galOpts[+d.i];editorFoto(fotoId,o.u,o.orig?null:o.u);},
  galQuitar:d=>{const o=__galOpts[+d.i];preguntar('¿Quitar esta foto?','Se quita de la lista de '+nombreFoto(fotoId)+'.',[['Sí, quitar',()=>{const G={...(A('galeria')||{})};G[fotoId]=galeria(fotoId).filter(u=>u!==o.u);setA('galeria',G);const F={...(A('fotos')||{})};if(F[fotoId]===o.u){delete F[fotoId];if(!FOTOS_DATA[fotoId]&&G[fotoId].length)F[fotoId]=G[fotoId][G[fotoId].length-1];}setA('fotos',F);render();abrirFoto(fotoId);}],['Cancelar',()=>abrirFoto(fotoId),'ghost']]);},
  instalar:async()=>{if(!instalarEvt)return;instalarEvt.prompt();await instalarEvt.userChoice;instalarEvt=null;render();},
- iniciarTerapia:()=>preguntar('¿Iniciar la terapia hoy?',`Se guardará como fecha de inicio el ${fLarga(hoyStr(),true)}, para toda la familia. Desde hoy se cuentan los días y las semanas de terapia.`,[['Sí, iniciar hoy',()=>{setA('perfil',{...perfil(),inicioTerapia:hoyStr()});crearEvento('terapia','Comienza la terapia','Día 1 · '+fLarga(hoyStr(),true));toast('Terapia iniciada');render();}],['Cancelar',null,'ghost']]),
+ iniciarTerapia:()=>preguntar('¿Iniciar la terapia hoy?',`Se guardará como fecha de inicio el ${fLarga(hoyStr(),true)}, para toda la familia. Desde hoy se cuentan los días y las semanas de terapia.`,[['Sí, iniciar hoy',()=>{setA('perfil',{...perfil(),inicioTerapia:hoyStr()});crearEvento('terapia','Comienza la terapia','Día 1 · '+fLarga(hoyStr(),true));toast('Terapia iniciada');render();setTimeout(()=>preguntar('Prueba de control inicial','La terapia empieza con una prueba corta (12–14 minutos) para saber desde dónde partimos. Al final de la terapia se repite y se comparan.',[['Hacerla ahora',()=>ACT.irControl()],['Más tarde',null,'ghost']]),400);}],['Cancelar',null,'ghost']]),
  addMiembro:()=>{$('#layer').innerHTML=`<div class="modal"><div class="card"><h2>Añadir persona al equipo</h2><p class="small muted">Podrá elegirse en «¿Quién acompaña?» y se verá si está conectada.</p><input id="nuevoMb" placeholder="Nombre"><div class="grid g2" style="margin-top:12px"><button class="btn ghost" data-act="cerrarModal">Cancelar</button><button class="btn" data-act="addMiembroOk">Añadir</button></div></div></div>`;setTimeout(()=>$('#nuevoMb')?.focus(),50);},
  addMiembroOk:()=>{const n=($('#nuevoMb').value||'').trim();if(!n)return;const p=perfil();if((p.familiares||[]).includes(n)){toast('Ya está en el equipo');return;}setA('perfil',{...p,familiares:[...(p.familiares||[]),n]});$('#layer').innerHTML='';toast(n+' añadido al equipo');render();},
  quitarMiembro:d=>preguntar('¿Quitar a '+esc(d.n)+' del equipo?','Deja de salir en «¿Quién acompaña?». Sus ejercicios ya registrados se mantienen.',[['Sí, quitar',()=>{const p=perfil();setA('perfil',{...p,familiares:(p.familiares||[]).filter(x=>x!==d.n)});render();}],['Cancelar',null,'ghost']]),
@@ -2922,7 +2973,7 @@ const ACT={
  cropFit:d=>cropFit(d.v),
  cropRot:()=>{ED.rot=(ED.rot+90)%360;cropFit('contain');},
  cropOk:()=>cropGuardar(),
- cerrarModal:()=>{$('#layer').innerHTML='';ED=null;},
+ cerrarModal:()=>{$('#layer').innerHTML='';ED=null;setTimeout(()=>{try{avisoFotos();}catch(e){}},300);},
  famAdd:d=>{const c=$('#famNuevaCat');PD.familia.push({nombre:'',rel:c?c.value:''});render();setTimeout(()=>{const ins=[...document.querySelectorAll('input[data-pd="familia"][data-c="nombre"]')].find(x=>!x.value);if(ins)ins.focus();},50);},
  famDel:d=>{PD[d.l].splice(Number(d.i),1);render();},
  guardarCfg:()=>{DB.cfg={url:$('#fUrl').value.trim(),key:$('#fKey').value.trim()};saveDB();initSb();pull();render();},
@@ -2932,8 +2983,9 @@ const ACT={
 };
 document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t)return;const f=ACT[t.dataset.act];if(f)f(t.dataset,t);});
 document.addEventListener('keydown',e=>{if(e.target.id==='chatTxt'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();enviarMsg();}});
-document.addEventListener('input',e=>{const t=e.target;if(t.id==='chatTxt'){chatBorrador=t.value;t.style.height='auto';t.style.height=Math.min(140,t.scrollHeight)+'px';return;}if(t.dataset&&t.dataset.ff){FF[t.dataset.ff]=t.value;pintarFotos();return;}if(t.dataset&&t.dataset.pd&&PD){PD[t.dataset.pd][Number(t.dataset.i)][t.dataset.c]=t.value;}});
-document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.tpar){TC.motivo=(($('#tMotivo')||{}).value||'');TC.par=t.checked;modalOpciones();return;}if(t.dataset&&t.dataset.corr){const [f,b]=t.dataset.corr.split(':');setA('turno:'+f+':'+b,{...(A('turno:'+f+':'+b)||{}),est:t.value,by:persona||'',ts:Date.now()});revT=0;render();return;}if(t.dataset&&t.dataset.turno){const [f,b]=t.dataset.turno.split(':');setA('turno:'+f+':'+b,{...(A('turno:'+f+':'+b)||{}),q:t.value,by:persona||'',ts:Date.now()});revT=0;render();return;}if(t.dataset&&t.dataset.rr&&PD){PD[t.dataset.pd][Number(t.dataset.i)][t.dataset.c]=t.value;render();}});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='chatTxt'){chatBorrador=t.value;t.style.height='auto';t.style.height=Math.min(140,t.scrollHeight)+'px';return;}if(t.dataset&&t.dataset.ff){FF[t.dataset.ff]=t.value;pintarFotos();return;}if(t.dataset&&t.dataset.me&&ME){const [i,f]=t.dataset.me.split(':');ME.medicinas[+i][f]=t.value;}
+  if(t.dataset&&t.dataset.pd&&PD){PD[t.dataset.pd][Number(t.dataset.i)][t.dataset.c]=t.value;}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.mem&&ME){const [i,mo]=t.dataset.mem.split(':');const m=ME.medicinas[+i];m.momentos=t.checked?[...new Set([...(m.momentos||[]),mo])]:(m.momentos||[]).filter(x=>x!==mo);return;}if(t.dataset&&t.dataset.tpar){TC.motivo=(($('#tMotivo')||{}).value||'');TC.par=t.checked;modalOpciones();return;}if(t.dataset&&t.dataset.corr){const [f,b]=t.dataset.corr.split(':');setA('turno:'+f+':'+b,{...(A('turno:'+f+':'+b)||{}),est:t.value,by:persona||'',ts:Date.now()});revT=0;render();return;}if(t.dataset&&t.dataset.turno){const [f,b]=t.dataset.turno.split(':');setA('turno:'+f+':'+b,{...(A('turno:'+f+':'+b)||{}),q:t.value,by:persona||'',ts:Date.now()});revT=0;render();return;}if(t.dataset&&t.dataset.rr&&PD){PD[t.dataset.pd][Number(t.dataset.i)][t.dataset.c]=t.value;render();}});
 document.addEventListener('change',async e=>{
   if(e.target.dataset&&e.target.dataset.rgdia){RGD=e.target.value;RGsel=new Set();pintarRegDia();return;}
   if(e.target.dataset&&e.target.dataset.rgsel){const id=e.target.dataset.rgsel;e.target.checked?RGsel.add(id):RGsel.delete(id);pintarRegDia();return;}
@@ -2965,7 +3017,18 @@ function tiempoReal(){
 /* App instalable (icono en el móvil, la tablet o el PC) */
 let instalarEvt=null;
 const esApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-const APP_VERSION='v54';
+const APP_VERSION='v56';
+/* Novedades que se muestran una vez al actualizar (la más reciente primero) */
+const NOVEDADES={
+ v56:['<b>Prueba de control opcional:</b> si la terapia ya estaba empezada, podéis seguir sin hacer la prueba inicial (botón «Seguir sin la prueba» en Inicio). La prueba sigue disponible en Progreso → Prueba de control.'],
+ v55:['<b>Medicinas editables:</b> en Medicinas → «Editar medicinas» podéis añadir, quitar y cambiar medicinas, sus fotos y sus textos.',
+  '<b>Aviso de fotos nuevas:</b> al entrar verás quién ha subido fotos nuevas a los ejercicios.',
+  '<b>Ejercicios más limpios:</b> ya no sale el cartel negro con la respuesta después de contestar, y en Señalar la palabra del familiar se ve sin difuminar.',
+  '<b>Sí / No</b> con botones más claros.',
+  '<b>Prueba de control:</b> se hace al iniciar la terapia y al final (botón en Progreso → Prueba de control). Solo aparece cuando la terapia está iniciada.',
+  '<b>Más sencillo:</b> se han quitado el Plan semanal, el aviso rojo de «ayer quedó pendiente», las líneas por ejercicio de la gráfica y la sección de Actividad y logros.',
+  'Este aviso saldrá cada vez que haya una versión nueva.']
+};
 if('serviceWorker' in navigator&&location.protocol==='https:'){
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
     const buscar=()=>reg.update().catch(()=>{});
@@ -2987,5 +3050,7 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instalarEvt
 window.addEventListener('appinstalled',()=>{instalarEvt=null;toast('App instalada');if(view==='ajustes')render();});
 // (la pregunta inicial la hace comprobarPersona)
 </script>
+<input type="file" id="fileMed" accept="image/*" style="display:none">
+<script>document.getElementById('fileMed').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f||!window.__medFoto||!ME)return;toast('Subiendo foto…');const blob=await reducir(f,900);const url=await subirFotoSuelta(blob,'med');if(!url)return;ME.medicinas[__medFoto.i][__medFoto.k]=url;render();});</script>
 </body>
 </html>
