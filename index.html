@@ -765,6 +765,8 @@ const EXCL=()=>A('exclusiones')||{};
 function objsDe(ex){const ex1=EXCL()[ex]||[];const L=objetos().filter(o=>!ex1.includes(o.id));return L.length?L:objetos();}
 function famDe(){const ex1=EXCL().familia||[];return nietosYFamilia().filter(f=>!ex1.includes(f.id));}
 const acciones=()=>cont('frases');
+const GENQ=s1=>['¿Qué ves en la foto?','¿Qué está haciendo?','¿Quién es: un hombre, una mujer o un niño?','¿Dónde está?','¿Tú también lo haces? ¿Cuándo?','¿Te gusta? ¿Por qué?'];
+function escenasConv(){const C=cont('conv'),ids=new Set(C.map(x=>x.id));return [...C,...acciones().filter(a=>!ids.has(a.id)&&(((A('fotos')||{})[a.id])||FOTOS_DATA[a.id]||((A('galeria')||{})[a.id]||[]).length)).map(a=>({id:a.id,t:a.s1,q:GENQ(a.s1)}))];}
 
 const EX = [
  {id:'series',n:'Series automáticas',ic:'',bl:'Calentamiento',tr:'Arranca el habla',reps:'6 series · 3 min',lv:['Con ayuda','Sola'],
@@ -1054,7 +1056,7 @@ async function pull(){
 let view='inicio', run=null, persona=localStorage.getItem('hablamos_persona')||'';
 let ses=PRUEBAS?null:JSON.parse(localStorage.getItem('hablamos_ses')||'null'); // {id,persona,inicio,acum,pausado,desde}
 aplicarReset(); // aplicar borrados guardados (después de cargar la sesión)
-let progF={ex:'todos',per:'todos',grp:'sesion',n:10,vista:'tabla',gen:true,lin:[],min:true}, tickT=null;
+let progF={ex:'todos',per:'todos',grp:'sesion',n:10,vista:'grafica',gen:true,lin:[],min:true}, tickT=null;
 const $ = s=>document.querySelector(s);
 const esc = s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600);}
@@ -1353,7 +1355,13 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 function dispositivo(){const u=navigator.userAgent;return /iPad|Macintosh.*Mobile|Macintosh(?=.*Safari)(?!.*Chrome).*$/.test(u)&&'ontouchend' in document?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Móvil Android':'Tablet Android'):/Windows/.test(u)?'PC Windows':/Mac/.test(u)?'Mac':'Otro';}
 function registrarConexion(){if(PRUEBAS||!persona)return;setA('cx:'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),{by:persona,ts:Date.now(),disp:dispositivo()});}
 function conexiones(){return Object.entries(DB.ajustes).filter(([k,x])=>k.startsWith('cx:')&&x&&x.v).map(([k,x])=>x.v).sort((a,b)=>b.ts-a.ts);}
-setInterval(()=>{if(view==='run'&&run&&run.obj){const el=(Date.now()-run.t0)/1000,a=$('#extime'),b=$('#exfill');if(a)a.textContent=fmt(el)+' de '+fmt(run.obj)+(el>=run.obj?' · tiempo completado':'');if(el>=run.obj&&!run.tc&&!run.practica&&run.ex!=='conversacion'){run.tc=true;render();}if(b)b.style.width=Math.min(100,100*el/run.obj)+'%';}},1000);
+let ultAct=Date.now(),ocultoRun=0;
+['click','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{ultAct=Date.now();},true));
+document.addEventListener('visibilitychange',()=>{if(!run)return;if(document.visibilityState==='hidden')ocultoRun=Date.now();else if(ocultoRun){run.pausaMs=(run.pausaMs||0)+(Date.now()-ocultoRun);ocultoRun=0;ultAct=Date.now();}});
+/* tiempo activo: sin contar la app en segundo plano ni los ratos de más de 30 s sin tocar nada */
+function elRun(){if(!run||!run.t0)return 0;return Math.max(0,(Date.now()-run.t0-(run.pausaMs||0)-(ocultoRun?Date.now()-ocultoRun:0))/1000);}
+setInterval(()=>{if(run&&run.t0&&view==='run'&&document.visibilityState==='visible'&&Date.now()-ultAct>30000){const t=run.trials&&run.trials[run.i];if(t&&(t.k==='conv'||t.k==='cat')&&t.t0)return;run.pausaMs=(run.pausaMs||0)+1000;}},1000);
+setInterval(()=>{if(view==='run'&&run&&run.obj){const el=elRun(),a=$('#extime'),b=$('#exfill');if(a)a.textContent=fmt(el)+' de '+fmt(run.obj)+(el>=run.obj?' · tiempo completado':'');if(el>=run.obj&&!run.tc&&!run.practica&&run.ex!=='conversacion'){run.tc=true;render();}if(b)b.style.width=Math.min(100,100*el/run.obj)+'%';}},1000);
 
 /* ---------------- Estadísticas y gamificación ---------------- */
 function stats(){
@@ -1506,9 +1514,8 @@ function actHTML(id,hoy,i){const e=EXM[id],r=RESUMEN[id],n=hoy?hechoHoy(id):0;
   return `<div class="act ${n?'hecha':''}"><div class="actgrid"><div class="actmain"><div class="row" style="gap:12px;align-items:center;flex-wrap:nowrap"><div style="flex:1">
    <div class="t">${i}. ${e.n} <span class="tag">${__pl?minEx(id,__pl):MIN[id]} min</span> ${n?'<span class="tag" style="background:var(--okSoft);color:var(--ok)">Hecho</span>':''}</div></div></div>
    ${hoy?hechoTxt(id):''}
-   <details class="info"><summary>Información</summary><div class="info-body"><p><b>Qué se hace:</b> ${r[0]}</p><p><b>Para qué sirve:</b> ${r[1]}</p></div></details>
-   <div class="row" style="margin-top:10px">${hoy?`<button class="btn small" data-act="start" data-id="${id}">${n?'Repetir':'Empezar'}</button>`:''}<button class="btn small ghost" data-act="detalle" data-id="${id}" data-from="plan">Cómo se hace</button></div></div>
-   <div class="actside"><button class="probarbtn" data-act="probarPlan" data-id="${id}"><b>Probar</b><span>no se guarda</span></button><button class="probarbtn cont" data-act="verCont" data-id="${id}"><b>Ver contenido</b><span>y editarlo</span></button></div></div></div>`;}
+   <div class="row" style="margin-top:10px">${hoy?`<button class="btn small" data-act="start" data-id="${id}">${n?'Repetir':'Empezar'}</button>`:''}</div></div>
+   <div class="actside"><button class="probarbtn cont" data-act="verCont" data-id="${id}"><b>Ver contenido</b><span>y editarlo</span></button></div></div></div>`;}
 function sesBloque(cls,ico,tit,sub,lst,hoy,k0){
   const h=hoy?lst.filter(x=>hechoHoy(x)).length:0, min=lst.reduce((a,x)=>a+MIN[x],0);
   return `<section class="sesbox ${cls}"><div class="seshead"><span class="sesico">${ico}</span><div style="flex:1"><div class="sestit">${tit}</div></div></div>
@@ -2035,7 +2042,7 @@ function abandonar(m){
   if(run&&run.practica){clearInterval(tickT);view=run.planPrac?'inicio':'ejercicios';run=null;toast('Práctica terminada (no se guarda)');render();return;}
   const ex=run&&run.ex;
   if(run&&run.trials){clearInterval(tickT);run.trials=run.trials.slice(0,run.res.filter(Boolean).length);
-    run.abandono={motivo:m,tras:Math.round((Date.now()-run.t0)/1000),hecho:run.res.filter(Boolean).length};guardarRun();}
+    run.abandono={motivo:m,tras:Math.round(elRun()),hecho:run.res.filter(Boolean).length};guardarRun();}
   terminarSesion(true);
   window.__desc={m,ex,h:new Date().getHours()};view='descanso';render();
 }
@@ -2189,7 +2196,7 @@ function buildTrials(id,lv){
   if(id==='familia'){const fs=famDe().length?famDe():nietosYFamilia(), F=A('fotos')||{}, con=fs.filter(f=>F[f.id]);
     const base=con.length>=3?con:fs; const n=lv?8:5;
     return shuffle(base).slice(0,n).map(f=>({k:'famn',f,pistas:0,sinFoto:!F[f.id]}));}
-  if(id==='conversacion'){const E=cont('conv').filter(x=>x.q&&x.q.length);return [{k:'conv',esc:shuffle(E),fi:0,t0:null,left:300,dur:300,marks:{}}];}
+  if(id==='conversacion'){const E=escenasConv().filter(x=>x.q&&x.q.length);return [{k:'conv',esc:shuffle(E),fi:0,t0:null,left:300,dur:300,marks:{}}];}
   return [];
 }
 /* ---------- Tiempo: objetivo diario y por ejercicio ---------- */
@@ -2230,9 +2237,9 @@ function scoreBtns(){return `<div class="score"><button class="s-ok" data-act="m
 function vRun(){
   const e=EXM[run.ex], t=run.trials[run.i], N=run.trials.length;
   const hechas=run.res.filter(Boolean).length;
-  const dots=run.obj&&run.ex!=='conversacion'?`<div class="exbar"><div class="exfill" id="exfill" style="width:${Math.min(100,100*(Date.now()-run.t0)/1000/run.obj)}%"></div></div><div class="small muted exinfo"><span id="extime">${fmt((Date.now()-run.t0)/1000)} de ${fmt(run.obj)}</span> · ${hechas} hecha${hechas===1?'':'s'}${run.repaso?' · <b style="color:var(--hint)">Repaso de las que costaron</b>':''}</div>`
+  const dots=run.obj&&run.ex!=='conversacion'?`<div class="exbar"><div class="exfill" id="exfill" style="width:${Math.min(100,100*elRun()/run.obj)}%"></div></div><div class="small muted exinfo"><span id="extime">${fmt(elRun())} de ${fmt(run.obj)}</span> · ${hechas} hecha${hechas===1?'':'s'}${run.repaso?' · <b style="color:var(--hint)">Repaso de las que costaron</b>':''}</div>`
     :run.ex==='conversacion'?'':`<div class="dots">${run.trials.map((_,i)=>`<i class="${run.res[i]||''} ${i===run.i?'cur':''}"></i>`).join('')}</div>`;
-  const tcum=run.obj&&!run.practica&&run.ex!=='conversacion'&&(Date.now()-run.t0)/1000>=run.obj;
+  const tcum=run.obj&&!run.practica&&run.ex!=='conversacion'&&elRun()>=run.obj;
   const sigN=tcum?siguientePend(run.ex,true):null;
   const head=(run.practica?(run.planPrac?(()=>{const nx=sigPlanPrac(run.ex);return `<div class="practica-bar pplan"><div><b>Prueba de la sesión</b> · no se guarda nada</div><button class="btn small" data-act="sigPrac">${nx?'Siguiente: '+esc(EXM[nx].n)+' →':'Terminar la prueba'}</button></div>`;})():`<div class="practica-bar"><b>Práctica</b> · no se guarda nada</div>`):'')+(tcum?`<div class="tcumplido"><div><b>Tiempo completado</b><span>Termina la que estáis haciendo o pasa ya ${sigN?'al siguiente':'a terminar la sesión'}.</span></div><button class="btn" data-act="sigEj">${sigN?'Ir al siguiente ejercicio →':'Terminar la sesión →'}</button></div>`:'')+`<div class="counter"><div><b>${e.n}</b><div class="small muted">Nivel: ${esc(e.lv[run.lv])}${run.obj?'':' · '+(run.i+1)+' de '+N}</div></div><div class="row" style="gap:6px"><button class="btn small cansada" data-act="cansada">Ya no puede más</button><button class="btn ghost small" data-act="salirRun">Salir</button></div></div>${dots}<div style="height:12px"></div>`;
   let body='';
@@ -2317,7 +2324,7 @@ function mark(r){
 function next(){
   clearInterval(tickT); run.tries=0; run.locked=false;
   if(run.i<run.trials.length-1){run.i++;render();return;}
-  const el=(Date.now()-run.t0)/1000;
+  const el=elRun();
   if(run.obj&&!run.repaso&&el<run.obj&&masTrials()){run.i++;render();return;}
   if(run.obj&&!run.repaso){
     const fall=run.trials.map((t,i)=>run.res[i]==='fallo'||run.res[i]==='pista'?t:null).filter(Boolean).filter(t=>t.k!=='conv'&&t.k!=='cat');
@@ -2342,7 +2349,7 @@ function guardarRun(){
   if(run.ex==='rasgos'){det={...(det||{}),rq:run.trials.map((t,i)=>run.res[i]?[run.res[i],Object.values(t.qs||{}).filter(Boolean).length]:null).filter(Boolean)};}
   if(run.ex==='categorias'){det={...(det||{}),ncat:run.trials.length};}
   if(run.abandono)det={...(det||{}),abandono:run.abandono};
-  const row={id:uid(),sesion_id:ses?ses.id:null,fecha:hoyStr(),ts:Date.now(),persona,ejercicio:run.ex,nivel:run.lv,ok:run.ex==='categorias'?0:okF,pista:piF,fallo:faF,total,extra,segundos:Math.round((Date.now()-run.t0)/1000),det};
+  const row={id:uid(),sesion_id:ses?ses.id:null,fecha:hoyStr(),ts:Date.now(),persona,ejercicio:run.ex,nivel:run.lv,ok:run.ex==='categorias'?0:okF,pista:piF,fallo:faF,total,extra,segundos:Math.min(720,Math.round(elRun())),det};
   if(run.practica){run.saved=row;return;}
   const logAntes=new Set(medallas(stats()).filter(x=>x.on).map(x=>x.t));
   DB.resultados.push(row); saveDB(); queue('resultados',row);
@@ -2465,7 +2472,7 @@ function grafProg(G,M){
     z.pts.forEach((v,i)=>{if(v==null)return;const g=G[i];s+=`<circle cx="${x(i)}" cy="${y(v)}" r="${solo?6:4.5}" fill="${z.col}" stroke="#fff" stroke-width="2"><title>${esc(z.nom)} · ${esc(g.lab)} · ${[...g.per].map(esc).join(', ')}: ${v}${M.uni}</title></circle>${solo&&G.length<=14?`<text x="${x(i)}" y="${y(v)-12}" text-anchor="middle" font-size="12" font-weight="700" fill="#22302b">${v}${M.uni.trim()==='%'?'%':''}</text>`:''}`;});
   });
   const paso=Math.ceil(G.length/(mob?5:10));
-  G.forEach((g,i)=>{const ul=G.length-1;if(i%paso===0||(i===ul&&(paso===1||ul%paso>=paso/2)))s+=`<text x="${x(i)}" y="${H-B+20}" text-anchor="middle" font-size="11" fill="#6b756f">${esc(g.lab)}</text>`;});
+  G.forEach((g,i)=>{const ul=G.length-1;if(i%paso===0||(i===ul&&(paso===1||ul%paso>=paso/2)))s+=`<text x="${x(i)}" y="${H-B+20}" text-anchor="middle" font-size="11" fill="#6b756f">${esc(g.lab.replace(' · mañana',' M').replace(' · tarde',' T'))}</text>`;});
   // toggles
   let tg='';
   if(porEx){
@@ -2508,13 +2515,12 @@ function tablaProg(G,M){
   const vals=G.map(g=>M.v(g));
   return `<div class="scroll"><table class="cmp"><tr><th>Ejercicio</th>${G.map(g=>`<th class="${g.vacio?'thvacio':(()=>{if(!g.b)return g.est&&!g.est.completo?'thinc':'';const e=estadoSes(g.f,g.b).est;return e==='inc'||e==='no'?'thinc':'';})()}" title="${[...g.per].map(esc).join(', ')}">${esc(g.lab).replace(' · ','<br><span class=\"small\">')+(g.lab.includes(' · ')?'</span>':'')}</th>`).join('')}</tr>
    <tr class="tot"><td><b>${M.nom}</b></td>${vals.map(v=>`<td><b>${v==null?'–':v+M.uni}</b></td>`).join('')}</tr>
-   <tr><td>Cambio <span class="small muted">(frente a la columna anterior)</span></td>${G.map((g,i)=>cambioCel(G,i,M)).join('')}</tr>
    <tr><td>Con quién</td>${G.map(g=>`<td class="small">${g.vacio?'<span class="c0">nadie</span>':[...g.per].map(esc).join(', ')}</td>`).join('')}</tr>
    <tr class="minrow"><td>Minutos practicados</td>${G.map(g=>{const mn=Math.round(g.seg/60),meta=progF.grp==='dia'?minDia():null;return `<td><b>${mn}</b>${meta?` <span class="small muted">/ ${meta}</span><div class="mini"><i style="width:${Math.min(100,100*mn/meta)}%"></i></div>`:''}</td>`;}).join('')}</tr>
    ${progF.grp==='dia'||progF.grp==='sesion'?`<tr><td>Sesiones y anotaciones</td>${G.map(g=>{const n=notas().filter(x=>x.f===g.f).length;return `<td><button class="btn small ghost" data-act="verDia" data-f="${g.f}">Abrir${n?` <span class="nbadge">${n}</span>`:''}</button></td>`;}).join('')}</tr>`:''}
    <tr><td>Abandonos por saturación</td>${G.map(g=>`<td class="${g.ab?'cko':'c0'}">${g.ab?''+g.ab:'–'}</td>`).join('')}</tr>
    ${progF.ex==='todos'?exs.map(id=>`<tr><td>${EXM[id].n}</td>${G.map((g,i)=>cel(g.ex[id],id,flecha(G,i,id))).join('')}</tr>`).join(''):''}
-  </table></div><p class="small muted">Verde: 80% o más · Amarillo: 60–79% · Rojo: menos del 60%. El cambio compara cada columna con la anterior: es la media de lo que sube o baja cada ejercicio hecho en las dos (cada ejercicio cuenta igual, haya tenido más o menos intentos). Las flechas de cada casilla son la diferencia de ese ejercicio con la vez anterior. Las columnas en rojo son días incompletos o sin práctica.</p>`;
+  </table></div><p class="small muted">Verde: 80% o más · Amarillo: 60–79% · Rojo: menos del 60%. Las flechas de cada casilla son la diferencia de ese ejercicio con la vez anterior. Las columnas en rojo son días incompletos o sin práctica.</p>`;
 }
 function secProgHTML(){if(!perfil().inicioTerapia)return '';const T=prbToca();return `<div class="segs progsec"><button class="seg ${progF.sec!=='control'?'on':''}" data-act="pf" data-k="sec" data-v="diario">Ejercicios diarios</button><button class="seg ${progF.sec==='control'?'on':''}" data-act="pf" data-k="sec" data-v="control">Prueba de control${T.toca?' <span class="navbadge" style="position:static">!</span>':''}</button></div>`;}
 function vProgreso(){
@@ -2528,16 +2534,11 @@ function vProgreso(){
   const hist=[...DB.resultados].reverse().slice(0,60);
   const grpNom={sesion:'sesiones',dia:'días',semana:'semanas',mes:'meses'}[F.grp];
   if(progF.sec==='control'&&perfil().inicioTerapia)return `<h1>Progreso</h1>${secProgHTML()}${vControl()}`;
-  return `<h1>Progreso</h1>${secProgHTML()}${terapiaHTML()}${indiceHTML()}
+  return `<h1>Progreso</h1>${secProgHTML()}${terapiaHTML()}
+  ${calendarioSes()}
   <div class="card">
    <div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2 style="margin-bottom:2px">${M.nom}</h2><p class="small muted" style="margin:0">${M.max===100?'Aciertos más la mitad de las respuestas con pista, sobre el total.':''} ${F.ex==='todos'?'Todos los ejercicios':EXM[F.ex].n} · ${F.per==='todos'?'toda la familia':esc(F.per)} · ${F.n>0?'últimas '+F.n:'todas las'} ${grpNom}</p></div>
     <div class="segs">${opt('vista','tabla','Tabla',F.vista)}${opt('vista','grafica','Gráfica',F.vista)}</div></div>
-   <div class="kpis"><div><div class="stat">${ult==null?'–':ult+M.uni}</div><small class="muted">último dato</small></div>
-    <div><div class="stat">${med==null?'–':med+M.uni}</div><small class="muted">media del periodo</small></div>
-    <div><div class="stat" style="color:${dif==null?'inherit':dif>=0?'var(--ok)':'var(--ko)'}">${dif==null?'–':(dif>0?'+':'')+dif+(M.uni.trim()==='%'?' pts':M.uni)}</div><small class="muted">desde el primero</small></div>
-    <div><div class="stat">${G.length}</div><small class="muted">${grpNom}</small></div>
-    <div><div class="stat">${mins}</div><small class="muted">min de ejercicio</small></div>
-    <div><div class="stat" style="color:${abT?'var(--hint)':'inherit'}">${abT}</div><small class="muted">abandonos (${abP}%)</small></div></div>
    <div class="filtros">
     <label>Ejercicio<select data-pf="ex"><option value="todos">Todos los ejercicios</option>${EX.map(e=>`<option value="${e.id}" ${F.ex===e.id?'selected':''}>${e.n}</option>`).join('')}</select></label>
     <label>Con quién<select data-pf="per"><option value="todos">Toda la familia</option>${fam.map(f=>`<option value="${esc(f)}" ${F.per===f?'selected':''}>${esc(f)}</option>`).join('')}</select></label>
@@ -2545,8 +2546,7 @@ function vProgreso(){
     <label>Comparar<select data-pf="n">${[[5,'Últimas 5'],[10,'Últimas 10'],[20,'Últimas 20'],[0,'Todas']].map(([v,t])=>`<option value="${v}" ${F.n===v?'selected':''}>${t}</option>`).join('')}</select></label>
    </div>
    ${F.vista==='grafica'?grafProg(G,M):tablaProg(G,M)}
-  </div>
-  ${calendarioSes()}`;
+  </div>`;
 }
 
 
@@ -2684,7 +2684,7 @@ function vAjustes(){
    <details class="edlist nuevoel" ${window.__nuevoTipo?'open':''}><summary><b>＋ Añadir un elemento nuevo con foto</b> <span class="small muted">(objeto, acción o familiar)</span></summary>
     <div class="segs" style="margin:8px 0">${[['obj','Objeto'],['acc','Acción'],['fam','Familiar']].map(([v,t])=>`<button class="seg ${(window.__nuevoTipo||'obj')===v?'on':''}" data-act="nuevoTipo" data-v="${v}">${t}</button>`).join('')}</div>
     ${(window.__nuevoTipo||'obj')==='obj'?`<p class="small muted">Un objeto nuevo pasa solo a Señalar, Leer, Nombrar, Rasgos y Escribir.</p>${objFormHTML('na')}<button class="btn" data-act="objNuevo" data-pre="na">Añadir y subir su foto</button>`
-     :(window.__nuevoTipo)==='acc'?`<p class="small muted">Una acción nueva pasa sola a «¿Qué está haciendo?».</p><div class="objform"><input id="na_v" placeholder="Acción (ej.: cose)"><input id="na_s1" placeholder="Frase corta (ej.: La mujer cose)"><input id="na_s2" placeholder="Frase larga (opcional)"></div><button class="btn" data-act="accNueva">Añadir y subir su foto</button>`
+     :(window.__nuevoTipo)==='acc'?`<p class="small muted">Una acción nueva pasa sola a «¿Qué está haciendo?» y a la «Conversación con fotos» (con preguntas propuestas que podéis cambiar en el contenido de ese ejercicio).</p><div class="objform"><input id="na_v" placeholder="Acción (ej.: cose)"><input id="na_s1" placeholder="Frase corta (ej.: La mujer cose)"><input id="na_s2" placeholder="Frase larga (opcional)"></div><button class="btn" data-act="accNueva">Añadir y subir su foto</button>`
      :`<p class="small muted">Los familiares se añaden arriba, en <b>Familia</b>, con su parentesco y su foto. Pasan solos a «¿Quién es? La familia».</p>`}
    </details>
    ${fotosFiltrosHTML()}
@@ -2857,7 +2857,7 @@ const ACT={
  exTodos:d=>{const E={...EXCL()};const lista=d.id==='familia'?nietosYFamilia():objetos();E[d.id]=d.v==='1'?[]:lista.map(o=>o.id);setA('exclusiones',E);render();},
  objNuevo:d=>{const id=crearObjeto(d.pre);if(!id)return;window.__objAdd=false;toast('Objeto añadido a los ejercicios');render();fotoId=id;setTimeout(()=>$('#fileFoto').click(),60);},
  objDel:d=>{const o=objetos().find(x=>x.id===d.o);preguntar('¿Borrar «'+(o?o.w:'')+'»?','Deja de salir en todos los ejercicios.',[['Sí, borrar',()=>{setCont('objetos',objetos().filter(x=>x.id!==d.o));render();}],['Cancelar',null,'ghost']]);},
- accNueva:()=>{const v=k=>(($('#na_'+k)||{}).value||'').trim();if(!v('v')||!v('s1'))return toast('Rellena la acción y la frase corta');const id='accion_u'+Date.now().toString(36);setCont('frases',[...cont('frases'),{id,e:'',v:v('v'),s1:v('s1'),s2:v('s2')||v('s1')}]);toast('Acción añadida');render();fotoId=id;setTimeout(()=>$('#fileFoto').click(),60);},
+ accNueva:()=>{const v=k=>(($('#na_'+k)||{}).value||'').trim();if(!v('v')||!v('s1'))return toast('Rellena la acción y la frase corta');const id='accion_u'+Date.now().toString(36);setCont('frases',[...cont('frases'),{id,e:'',v:v('v'),s1:v('s1'),s2:v('s2')||v('s1')}]);setCont('conv',[...cont('conv'),{id,t:v('s1'),q:GENQ(v('s1'))}]);toast('Acción añadida a «¿Qué está haciendo?» y a la Conversación');render();fotoId=id;setTimeout(()=>$('#fileFoto').click(),60);},
  nuevoTipo:d=>{window.__nuevoTipo=d.v;render();},
  tCnt:d=>{TC.cntVis=d.v==='1';render();},
  tFiltro:d=>{TC.filtro=d.v||'';render();},
@@ -3017,9 +3017,13 @@ function tiempoReal(){
 /* App instalable (icono en el móvil, la tablet o el PC) */
 let instalarEvt=null;
 const esApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-const APP_VERSION='v56';
+const APP_VERSION='v58';
 /* Novedades que se muestran una vez al actualizar (la más reciente primero) */
 const NOVEDADES={
+ v58:['<b>Tiempo de ejercicio:</b> deja de contar con la app en segundo plano o tras 30 segundos sin tocar nada (salvo en la conversación y en categorías mientras corre su reloj). Ningún ejercicio suma más de 12 minutos.',
+  '<b>Progreso más claro:</b> arriba las Sesiones de la semana y debajo la gráfica. Se han quitado el índice global, los números resumen y la fila de «Cambio» de la tabla.',
+  '<b>Inicio más limpio:</b> cada ejercicio tiene solo «Empezar» y «Ver contenido».'],
+ v57:['<b>Tiempo más exacto:</b> el tiempo de cada ejercicio ya no cuenta mientras la app está en segundo plano ni los ratos de más de 3 minutos sin tocar nada. Esto evita que un ejercicio que se queda abierto sume horas.','<b>Acciones en más ejercicios:</b> cada foto de una acción (añadida en Ajustes → Fotos → «Añadir un elemento nuevo» → Acción, o en el contenido de «¿Qué está haciendo?») sale ahora también en la <b>Conversación con fotos</b>, con preguntas propuestas que podéis cambiar.'],
  v56:['<b>Prueba de control opcional:</b> si la terapia ya estaba empezada, podéis seguir sin hacer la prueba inicial (botón «Seguir sin la prueba» en Inicio). La prueba sigue disponible en Progreso → Prueba de control.'],
  v55:['<b>Medicinas editables:</b> en Medicinas → «Editar medicinas» podéis añadir, quitar y cambiar medicinas, sus fotos y sus textos.',
   '<b>Aviso de fotos nuevas:</b> al entrar verás quién ha subido fotos nuevas a los ejercicios.',
