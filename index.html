@@ -404,6 +404,7 @@ nav.bottom{display:none}
 .medform{display:grid;grid-template-columns:1fr 1fr;gap:10px}.medform label{display:flex;flex-direction:column;gap:3px}.medform input,.medform textarea{padding:8px;border-radius:8px;border:1px solid #d9d2c4;font:inherit}@media(max-width:600px){.medform{grid-template-columns:1fr}}
 .medmom{display:flex;gap:14px;flex-wrap:wrap;margin-top:4px}.medmom label{display:flex;gap:6px;align-items:center}.medmom input{width:18px;height:18px}
 .medguardar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0 30px}.medguardar .btn{margin:0}
+.updv{border-top:1px solid #ece6da;padding-top:8px;margin-top:8px}.updv ul{margin:4px 0 0}
 </style>
 </head>
 <body>
@@ -1342,11 +1343,15 @@ function pedirPersona(cb,obligatorio){
   ${obligatorio?'':'<button class="btn ghost" style="margin-top:10px;width:100%" data-act="cerrarModal">Cancelar</button>'}</div></div>`;
   window.__personaCb=cb;
 }
-function avisoVersion(){if(!persona||view==='run'||view==='prueba'||$('#layer').innerHTML)return;const v=localStorage.getItem('hablamos_ver');if(v===APP_VERSION)return;localStorage.setItem('hablamos_ver',APP_VERSION);
-  const n=NOVEDADES[APP_VERSION]||[];
-  $('#layer').innerHTML=`<div class="modal"><div class="card"><div class="upd-ico">✓</div><h2 style="margin:6px 0 4px;text-align:center">Se ha instalado una nueva actualización</h2><p class="small muted" style="text-align:center;margin-top:0">Versión ${APP_VERSION}</p>
-   ${n.length?`<p style="margin-bottom:4px"><b>Novedades:</b></p><ul>${n.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
-   <button class="btn big" style="width:100%;margin-top:10px" data-act="cerrarModal">Entendido</button></div></div>`;}
+const numV=v=>Number(String(v||'').replace(/\D/g,''))||0;
+function avisoVersion(){if(!persona||view==='run'||view==='prueba'||$('#layer').innerHTML)return;if(sessionStorage.getItem('hablamos_ver_ses')===APP_VERSION)return;
+  const ok=numV(localStorage.getItem('hablamos_ver_ok')||'v54');if(ok>=numV(APP_VERSION))return;
+  const vs=Object.keys(NOVEDADES).filter(v=>numV(v)>ok&&numV(v)<=numV(APP_VERSION)).sort((a,b)=>numV(b)-numV(a));if(!vs.length)return;
+  sessionStorage.setItem('hablamos_ver_ses',APP_VERSION);
+  $('#layer').innerHTML=`<div class="modal"><div class="card" style="max-height:88vh;overflow:auto"><div class="upd-ico">✓</div><h2 style="margin:6px 0 4px;text-align:center">${vs.length>1?'Se han instalado nuevas actualizaciones':'Se ha instalado una nueva actualización'}</h2><p class="small muted" style="text-align:center;margin-top:0">Versión actual ${APP_VERSION}</p>
+   ${vs.map(v=>`<div class="updv"><b>Novedades de la ${v}</b><ul>${NOVEDADES[v].map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}
+   <div class="grid g2" style="margin-top:10px;gap:10px"><button class="btn big sec" style="margin:0" data-act="cerrarModal">Recordar más tarde</button><button class="btn big" style="margin:0" data-act="verOk">No volver a mostrar</button></div>
+   <p class="small muted" style="text-align:center;margin:8px 0 0">Si no pulsas «No volver a mostrar», saldrá la próxima vez que entres.</p></div></div>`;}
 function comprobarPersona(){
   if(!persona||sessionStorage.getItem('hablamos_ses_persona')!=='1')pedirPersona(null,true);
 }
@@ -2164,11 +2169,17 @@ function nietosYFamilia(){
   (p.nietos||[]).filter(n=>n.nombre&&!out.some(o=>o.id==='nieto_'+slug(n.nombre))).forEach(n=>out.push({id:'nieto_'+slug(n.nombre),emo:'',nombre:n.nombre,rel:'nieto/a',cat:'Nietos'}));
   return out;
 }
+function tomar(clave,lista,n,kf){const keys=lista.map(kf);if(!keys.length)return [];n=Math.min(n,keys.length);
+  let bag=(A('bolsa:'+clave)||[]).filter(k=>keys.includes(k));const out=[];
+  while(out.length<n){if(!bag.length)bag=shuffle(keys.filter(k=>!out.includes(k)));if(!bag.length)break;const k=bag.shift();if(!out.includes(k))out.push(k);}
+  if(!window.__noBolsa&&!PRUEBAS)setA('bolsa:'+clave,bag);
+  return shuffle(out).map(k=>lista[keys.indexOf(k)]);}
+const kId=x=>x.id, kTxt=x=>typeof x==='string'?x:(x.q||x.ini||x.t||x.c||JSON.stringify(x));
 function buildTrials(id,lv){
-  if(id==='series'){const S=cont('series'),sec=S.filter(x=>x.tipo==='sec'),ref=S.filter(x=>x.tipo!=='sec');return shuffle(sec).slice(0,2).concat(shuffle(ref).slice(0,4)).map(x=>({k:'series',ini:x.ini,fin:x.fin}));}
+  if(id==='series'){const S=cont('series'),sec=S.filter(x=>x.tipo==='sec'),ref=S.filter(x=>x.tipo!=='sec');return tomar('series_sec',sec,2,kTxt).concat(tomar('series_ref',ref,4,kTxt)).map(x=>({k:'series',ini:x.ini,fin:x.fin}));}
   if(id==='senalar'||id==='leer'){
     const nOp = id==='senalar'?[2,3,4,4][lv]:[2,2,3,4][lv];
-    const OB=objsDe(id);return shuffle(OB).slice(0,10).map(t=>{
+    const OB=objsDe(id);return tomar(id,OB,10,kId).map(t=>{
       let pool=(OB.length>=nOp?OB:objetos()).filter(o=>o.id!==t.id);
       if(id==='senalar'&&lv===3){const same=pool.filter(o=>o.cat===t.cat);if(same.length>=3)pool=same;}
       return {k:'choice',t,ops:shuffle([t,...shuffle(pool).slice(0,nOp-1)])};
@@ -2176,27 +2187,28 @@ function buildTrials(id,lv){
   }
   if(id==='ordenes'){
     const p=perfil(), nie=nietosYFamilia().filter(f=>f.cat==='Nietos').map(f=>f.nombre), fam=p.familiares||[];
-    const ords=shuffle(cont(lv?'ord2':'ord1')).slice(0,6).map(o=>({k:'orden',txt:o}));
+    const ords=tomar(lv?'ord2':'ord1',cont(lv?'ord2':'ord1'),6,kTxt).map(o=>({k:'orden',txt:o}));
     let pr=cont('sino').map(x=>({q:x.q,a:x.a}));
     if(lv){const pers=[{q:'¿Te llamas '+p.nombre+'?',a:'Sí'}];
       const V=[],Fa=[];nietosYFamilia().forEach(f=>{const r=f.rel.replace('/a','');const fem=/a$/.test(r);V.push({q:'¿'+f.nombre+' es tu '+r+'?',a:'Sí'});
         const otro=r.startsWith('niet')?(fem?'hija':'hijo'):(fem?'nieta':'nieto');Fa.push({q:'¿'+f.nombre+' es tu '+otro+'?',a:'No'});});
       pers.push(...shuffle(V).slice(0,2),...shuffle(Fa).slice(0,1));
       pers.push({q:'¿Hoy es domingo?',a:new Date().getDay()===0?'Sí':'No'});
-      pr=shuffle(pers).slice(0,4).concat(shuffle(cont('sino').map(x=>({q:x.q,a:x.a}))).slice(0,2));}
-    else pr=shuffle(pr).slice(0,6);
+      pr=shuffle(pers).slice(0,4).concat(tomar('sino',cont('sino').map(x=>({q:x.q,a:x.a})),2,kTxt));}
+    else pr=tomar('sino',pr,6,kTxt);
     return shuffle(ords.concat(pr.map(x=>({k:'sino',...x}))));
   }
-  if(id==='nombrar')return shuffle(objsDe('nombrar')).slice(0,12).map(t=>({k:'nombrar',t,pistas:0}));
-  if(id==='rasgos')return shuffle(objsDe('rasgos')).slice(0,4).map(t=>({k:'rasgos',t,qs:{}}));
-  if(id==='categorias')return shuffle(cont('categorias')).slice(0,2).map(c=>({k:'cat',c,n:0,t0:null,left:60}));
-  if(id==='frases')return shuffle(acciones()).slice(0,6).map(a=>({k:'frase',a,paso:0}));
-  if(id==='completar')return shuffle(cont('completar')).slice(0,10).map(x=>({k:'comp',q:x.q,a:x.a,ver:false}));
-  if(id==='escribir')return shuffle(objsDe('escribir')).slice(0,5).map(t=>({k:'esc',t,ver:false}));
+  if(id==='nombrar')return tomar('nombrar',objsDe('nombrar'),12,kId).map(t=>({k:'nombrar',t,pistas:0}));
+  if(id==='rasgos')return tomar('rasgos',objsDe('rasgos'),4,kId).map(t=>({k:'rasgos',t,qs:{}}));
+  if(id==='categorias')return tomar('categorias',cont('categorias'),2,kTxt).map(c=>({k:'cat',c,n:0,t0:null,left:60}));
+  if(id==='frases')return tomar('frases',acciones(),6,kId).map(a=>({k:'frase',a,paso:0}));
+  if(id==='completar')return tomar('completar',cont('completar'),10,kTxt).map(x=>({k:'comp',q:x.q,a:x.a,ver:false}));
+  if(id==='escribir')return tomar('escribir',objsDe('escribir'),5,kId).map(t=>({k:'esc',t,ver:false}));
   if(id==='familia'){const fs=famDe().length?famDe():nietosYFamilia(), F=A('fotos')||{}, con=fs.filter(f=>F[f.id]);
     const base=con.length>=3?con:fs; const n=lv?8:5;
-    return shuffle(base).slice(0,n).map(f=>({k:'famn',f,pistas:0,sinFoto:!F[f.id]}));}
-  if(id==='conversacion'){const E=escenasConv().filter(x=>x.q&&x.q.length);return [{k:'conv',esc:shuffle(E),fi:0,t0:null,left:300,dur:300,marks:{}}];}
+    return tomar('familia',base,n,kId).map(f=>({k:'famn',f,pistas:0,sinFoto:!F[f.id]}));}
+  if(id==='conversacion'){const E=escenasConv().filter(x=>x.q&&x.q.length);const Eo=(()=>{const keys=E.map(x=>x.id);const bag=(A('bolsa:conv')||[]).filter(k=>keys.includes(k));const rest=shuffle(keys.filter(k=>!bag.includes(k)));return [...bag,...rest].map(k=>E[keys.indexOf(k)]);})();
+    return [{k:'conv',esc:Eo,fi:0,t0:null,left:300,dur:300,marks:{}}];}
   return [];
 }
 /* ---------- Tiempo: objetivo diario y por ejercicio ---------- */
@@ -2218,7 +2230,7 @@ function copiaRepaso(t){const c={...t,repaso:true};if('pistas' in c)c.pistas=0;i
 function masTrials(){
   if(run.ex==='conversacion')return false;
   const ult=new Set(run.trials.slice(-3).map(keyT));
-  let nuevos=buildTrials(run.ex,run.lv).filter(t=>!ult.has(keyT(t)));
+  window.__noBolsa=!!run.practica;let nuevos=buildTrials(run.ex,run.lv);window.__noBolsa=false;nuevos=nuevos.filter(t=>!ult.has(keyT(t)));
   if(!nuevos.length)return false; run.trials.push(...nuevos); return true;
 }
 function startEx(id,practica,extraMin){
@@ -2228,7 +2240,8 @@ function startEx(id,practica,extraMin){
     if(!ses)empezarSesion();
   }
   const lv=nivelDe(id);
-  run={ex:id,lv,trials:buildTrials(id,lv),i:0,res:[],t0:Date.now(),tries:0,locked:false,practica:!!practica,obj:practica?0:(extraMin||objetivoEx(id))*60,extra:!!extraMin};
+  window.__noBolsa=!!practica;const __tr=buildTrials(id,lv);window.__noBolsa=false;
+  run={ex:id,lv,trials:__tr,i:0,res:[],t0:Date.now(),tries:0,locked:false,practica:!!practica,obj:practica?0:(extraMin||objetivoEx(id))*60,extra:!!extraMin};
   if(id==='conversacion'&&run.trials[0]){const d=practica?120:run.obj;run.trials[0].left=d;run.trials[0].dur=d;}
   view='run'; render(); if(!practica)latido();
 }
@@ -2716,7 +2729,8 @@ function abrirFoto(id){
       <div class="galbtn">${enUso?'':`<button class="btn small" data-act="galUsar" data-i="${i}">Usar</button>`}<button class="btn small sec" data-act="galAjustar" data-i="${i}">Ajustar</button>${o.orig?(G.length?`<button class="btn small ghost" data-act="origQuitar">Quitar</button>`:''):`<button class="btn small ghost" data-act="galQuitar" data-i="${i}">Quitar</button>`}</div></div>`;}).join('')}</div>`
     :'<p class="muted">Todavía no tiene ninguna foto.</p>'}
    ${off&&FOTOS_DATA[id]?`<button class="btn small ghost" style="margin-top:10px" data-act="origVolver">Recuperar la foto original</button>`:''}
-   <button class="btn big" style="margin-top:14px;width:100%" data-act="fotoSubir">Añadir una foto</button></div></div>`;
+   <div class="grid g2" style="margin-top:14px;gap:10px"><button class="btn big" style="margin:0" data-act="fotoSubir">Añadir una foto</button><button class="btn big sec" style="margin:0" data-act="fotoPegar">Pegar pantallazo</button></div>
+   <p class="small muted" style="margin:8px 0 0;text-align:center">En el ordenador también puedes pulsar <b>Ctrl+V</b> con una imagen copiada, o arrastrarla aquí.</p></div></div>`;
   window.__galOpts=opts;
 }
 let ED=null;
@@ -2884,7 +2898,7 @@ const ACT={
  medEdCerrar:()=>{ME=null;view='medicinas';render();},
  medEdAdd:()=>{ME.medicinas.push({nombre:'',paraQue:'',explicacion:'',cantidad:'',aspecto:'',caja:'',pastilla:'',momentos:[]});render();setTimeout(()=>{const L=document.querySelectorAll('.medcard');L[L.length-1]?.scrollIntoView({behavior:'smooth'});},60);},
  medEdDel:d=>preguntar('¿Quitar esta medicina?','Se quita al guardar.',[['Sí, quitar',()=>{ME.medicinas.splice(+d.i,1);render();}],['Cancelar',null,'ghost']]),
- medEdFoto:d=>{window.__medFoto={i:+d.i,k:d.k};$('#fileMed').click();},
+ medEdFoto:d=>{window.__medFoto={i:+d.i,k:d.k};$('#fileMed').click();toast('Elige el archivo, o cierra y pega un pantallazo con Ctrl+V');},
  medEdQuitaFoto:d=>{ME.medicinas[+d.i][d.k]='';render();},
  medEdGuardar:()=>{if(!persona){pedirPersona(()=>ACT.medEdGuardar());return;}const L=ME.medicinas.filter(m=>(m.nombre||'').trim());if(L.some(m=>!(m.momentos||[]).length))return toast('Marca en cada medicina cuándo se toma');
    setA('medDatos',{...ME,medicinas:L.map(m=>({...m,nombre:m.nombre.trim()}))});ME=null;view='medicinas';toast('Medicinas guardadas');render();},
@@ -2906,7 +2920,7 @@ const ACT={
  abandono:d=>abandonar(d.m),
  convNext:()=>{run.trials[0].fi++;render();},
  convQ:d=>{const t=run.trials[0],f=t.esc[t.fi%t.esc.length],k=f.id+'|'+d.k,o=['','ok','pista','fallo'];const n=o[(o.indexOf(t.marks[k]||'')+1)%4];if(n)t.marks[k]=n;else delete t.marks[k];if(t.t0===null&&t.left>0)ACT.convGo();else render();},
- convFin:()=>{const t=run.trials[0];const n=Object.keys(t.marks).length;const fin=()=>{run.res[0]='ok';run.i=run.trials.length-1;finEx();};
+ convFin:()=>{const t=run.trials[0];const n=Object.keys(t.marks).length;const fin=()=>{if(!run.practica&&!PRUEBAS)setA('bolsa:conv',t.esc.slice(t.fi+1).map(x=>x.id));run.res[0]='ok';run.i=run.trials.length-1;finEx();};
    if(!run.practica&&(t.left>15||n<3))preguntar('¿Terminar ya la charla?',`${t.left>15?'Aún quedan '+fmt(t.left)+' de charla. ':''}${n<3?'Hay pocas respuestas marcadas ('+n+'). ':''}Para que cuente bien, conviene llegar al tiempo y marcar al menos 3 respuestas.`,[['Seguir hablando',null],['Terminar igualmente',fin,'sec']]);else fin();},
  pf:d=>{progF[d.k]=d.v;render();},
  plin:d=>{if(d.id==='gen')progF.gen=!progF.gen;else{const L=progF.lin,i=L.indexOf(d.id);i<0?L.push(d.id):L.splice(i,1);}render();},
@@ -2922,6 +2936,7 @@ const ACT={
  famFoto:d=>{const i=Number(d.i),f=PD&&PD.familia[i];if(!f||!(f.nombre||'').trim()){toast('Escribe primero el nombre');return;}
    const fam=famDePD();const ids=idsFam(PD.familia.map(x=>({...x,nombre:(x.nombre||'').trim()})));PD.familia.forEach((x,j)=>{if(ids[j])x.id=ids[j];});
    setA('perfil',{...perfil(),familia:fam.map((x,j)=>x)});fotoId=ids[i];$('#fileFoto').click();},
+ fotoPegar:async()=>{try{if(!navigator.clipboard||!navigator.clipboard.read)throw 0;const items=await navigator.clipboard.read();for(const it of items){const t=it.types.find(x=>x.startsWith('image/'));if(t){const b=await it.getType(t);$('#layer').innerHTML='';await subirFoto(fotoId,new File([b],'pantallazo.png',{type:t}));return;}}toast('No hay ninguna imagen copiada');}catch(e){toast('Copia la imagen y pulsa Ctrl+V');}},
  fotoSubir:()=>{$('#layer').innerHTML='';$('#fileFoto').click();},
  fotoAjustar:()=>editorFoto(fotoId,srcFoto(fotoId)),
  origQuitar:()=>{const O={...(A('origOff')||{})};O[fotoId]=true;setA('origOff',O);const F={...(A('fotos')||{})};if(!F[fotoId]){const G=galeria(fotoId);if(G[0]){F[fotoId]=G[0];setA('fotos',F);}}render();abrirFoto(fotoId);},
@@ -2973,6 +2988,7 @@ const ACT={
  cropFit:d=>cropFit(d.v),
  cropRot:()=>{ED.rot=(ED.rot+90)%360;cropFit('contain');},
  cropOk:()=>cropGuardar(),
+ verOk:()=>{localStorage.setItem('hablamos_ver_ok',APP_VERSION);$('#layer').innerHTML='';setTimeout(()=>{try{avisoFotos();}catch(e){}},300);},
  cerrarModal:()=>{$('#layer').innerHTML='';ED=null;setTimeout(()=>{try{avisoFotos();}catch(e){}},300);},
  famAdd:d=>{const c=$('#famNuevaCat');PD.familia.push({nombre:'',rel:c?c.value:''});render();setTimeout(()=>{const ins=[...document.querySelectorAll('input[data-pd="familia"][data-c="nombre"]')].find(x=>!x.value);if(ins)ins.focus();},50);},
  famDel:d=>{PD[d.l].splice(Number(d.i),1);render();},
@@ -3001,6 +3017,16 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setInterval(()=>{if(sb&&document.visibilityState==='visible'){latido();pull();}},45000);
 window.addEventListener('online',()=>flush());
 
+/* Pegar o arrastrar imágenes (pantallazos) */
+document.addEventListener('click',e=>{if(e.target&&e.target.id==='fileFoto')window.__fotoTs=Date.now();},true);
+function destinoFoto(){const modalFoto=$('#layer').innerHTML.includes('data-act="fotoSubir"');if(fotoId&&(modalFoto||Date.now()-(window.__fotoTs||0)<120000))return {tipo:'foto',id:fotoId};if(view==='medEdit'&&window.__medFoto&&ME)return {tipo:'med'};return null;}
+async function recibirImagen(file){const d=destinoFoto();if(!d||!file)return false;window.__fotoTs=0;
+  if(d.tipo==='foto'){$('#layer').innerHTML='';await subirFoto(d.id,file);}
+  else{toast('Subiendo foto…');const blob=await reducir(file,900);const url=await subirFotoSuelta(blob,'med');if(url){ME.medicinas[__medFoto.i][__medFoto.k]=url;render();}}
+  return true;}
+document.addEventListener('paste',async e=>{const it=[...(e.clipboardData||{}).items||[]].find(x=>x.type&&x.type.startsWith('image/'));if(!it)return;const f=it.getAsFile();if(destinoFoto()){e.preventDefault();await recibirImagen(f);}else toast('Abre primero la foto de un elemento (Ajustes → Fotos) y pega ahí');});
+document.addEventListener('dragover',e=>{if(destinoFoto())e.preventDefault();});
+document.addEventListener('drop',async e=>{const f=[...(e.dataTransfer||{}).files||[]].find(x=>x.type.startsWith('image/'));if(f&&destinoFoto()){e.preventDefault();await recibirImagen(f);}});
 if(!document.getElementById('fileFoto')){const fi=document.createElement('input');fi.type='file';fi.id='fileFoto';fi.accept='image/*';fi.style.display='none';document.body.appendChild(fi);}
 initSb(); render(); comprobarPersona(); pull().then(()=>{latido();tiempoReal();});
 /* Tiempo real: cambios de presencia, eventos y ejercicios al instante (si está activado en Supabase) */
@@ -3017,9 +3043,11 @@ function tiempoReal(){
 /* App instalable (icono en el móvil, la tablet o el PC) */
 let instalarEvt=null;
 const esApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-const APP_VERSION='v58';
+const APP_VERSION='v60';
 /* Novedades que se muestran una vez al actualizar (la más reciente primero) */
 const NOVEDADES={
+ v60:['<b>Sin repeticiones:</b> en cada ejercicio no se repite un objeto, foto, frase o pregunta hasta que hayan salido todos los demás. La cuenta es común para toda la familia.','<b>Avisos de novedades acumulados:</b> si te perdiste alguna versión, aquí ves todas sus novedades. Pulsa «No volver a mostrar» para que deje de salir.'],
+ v59:['<b>Fotos desde pantallazos:</b> en el ordenador podéis pegar una imagen copiada (Ctrl+V) o arrastrarla, en vez de buscar el archivo. En la ventana de fotos de cada elemento hay un botón «Pegar pantallazo».'],
  v58:['<b>Tiempo de ejercicio:</b> deja de contar con la app en segundo plano o tras 30 segundos sin tocar nada (salvo en la conversación y en categorías mientras corre su reloj). Ningún ejercicio suma más de 12 minutos.',
   '<b>Progreso más claro:</b> arriba las Sesiones de la semana y debajo la gráfica. Se han quitado el índice global, los números resumen y la fila de «Cambio» de la tabla.',
   '<b>Inicio más limpio:</b> cada ejercicio tiene solo «Empezar» y «Ver contenido».'],
